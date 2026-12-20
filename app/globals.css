@@ -1,0 +1,2530 @@
+@import "tailwindcss";
+/* Swiper ships geometry only — the flex wrapper, slide sizing, the transform
+   it drives at runtime. Every visible part of a rail (arrows, dots, spacing,
+   the room its cards need for their hard shadows) is authored in the CAROUSEL
+   block near the bottom of this file, so a carousel reads as part of the
+   sticker system rather than as a third-party widget dropped into it. */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SMASHFIRE — DESIGN SYSTEM
+   ───────────────────────────────────────────────────────────────────────────
+   Every visual value from the Claude-design source lives here as either a
+   theme token or a component class. Nothing in the app uses a `style`
+   attribute, so the Content-Security-Policy can forbid inline styles outright
+   (see lib/security.ts). Truly dynamic values (scroll progress, panel
+   transforms, meter widths) are driven through the CSS custom properties
+   declared at the bottom of this file and written via the CSSOM in
+   lib/hooks/use-style-vars.ts — never through markup.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Palette ─────────────────────────────────────────────────────────── */
+  --color-cream: #f5e3cd;
+  --color-cream2: #faf0e1;
+  --color-red: #eb1612; /* #f91814 until white on it failed AA (4.06:1); now 4.51:1 */
+  --color-amber: #f4a804;
+  --color-yolk: #ffd750;
+  --color-ox: #4c0016;
+  --color-ink: #1b1b1b;
+  --color-mut: #8a6a72;
+  --color-body: #5b3a41;
+  --color-body2: #4a2d34;
+  --color-lime: #8bd44f;
+  --color-grass: #43c463;
+  --color-mint: #dff3e2;
+  --color-sand: #c2a07f;
+  --color-wa: #25d366;
+  --color-wa-ink: #0b2e1a;
+
+  /* ── Type ────────────────────────────────────────────────────────────── */
+  --font-display: var(--font-modak), cursive;
+  --font-body: var(--font-baloo), system-ui, sans-serif;
+
+  /* ── Breakpoints ─────────────────────────────────────────────────────── */
+  /* The storefront swaps the pill header for the bottom tab bar here, and the
+     admin console switches from a rail to a stacked layout. */
+  --breakpoint-dt: 900px;
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
+  --ease-smash: cubic-bezier(0.22, 1, 0.3, 1);
+  --ease-boing: cubic-bezier(0.34, 1.5, 0.6, 1);
+  --ease-pill: cubic-bezier(0.6, -0.3, 0.3, 1.4);
+
+  /* ── Keyframes ───────────────────────────────────────────────────────── */
+  --animate-marquee: mq 32s linear infinite;
+  --animate-float: fl 5s ease-in-out infinite;
+  --animate-spin-slow: spin 0.7s linear infinite;
+  --animate-drop: drop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-pop: pop 0.3s ease both;
+  --animate-blink: blink 1.1s ease-in-out infinite;
+  --animate-ring: sfring 2.2s ease-out infinite;
+  --animate-ride: ride 7s linear infinite;
+  /* The hero shot's idle bob — pure Y, no tilt, so the burger reads as
+     hovering over the type rather than swinging from it. */
+  --animate-bob: bob 5.5s ease-in-out infinite;
+
+  /* One half of the track, in the direction `--mq-to` says. See MARQUEE. */
+  @keyframes mq {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(var(--mq-to, -50%));
+    }
+  }
+
+  @keyframes fl {
+
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--fl-a, 0deg));
+    }
+
+    50% {
+      transform: translateY(-16px) rotate(var(--fl-b, 6deg));
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes drop {
+    0% {
+      transform: translateY(-90px) scaleY(1.15) scaleX(0.85);
+      opacity: 0;
+    }
+
+    60% {
+      transform: translateY(0) scaleY(0.82) scaleX(1.14);
+      opacity: 1;
+    }
+
+    80% {
+      transform: translateY(-6px) scaleY(1.06) scaleX(0.96);
+    }
+
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* The console's bell when an order is waiting. */
+  @keyframes wiggle {
+
+    0%,
+    100% {
+      rotate: 0deg;
+    }
+
+    20% {
+      rotate: -14deg;
+    }
+
+    40% {
+      rotate: 12deg;
+    }
+
+    60% {
+      rotate: -8deg;
+    }
+
+    80% {
+      rotate: 5deg;
+    }
+  }
+
+  @keyframes popUp {
+    from {
+      transform: translateY(10px) scale(0.98);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes blink {
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes sfring {
+    0% {
+      transform: scale(0.85);
+      opacity: 0.9;
+    }
+
+    70%,
+    100% {
+      transform: scale(1.18);
+      opacity: 0;
+    }
+  }
+
+  /* The rhombus pulse on the cart tab. `sfring` cannot be reused: it sets a
+     bare scale, which would drop the 45° turn and pulse a square outline. */
+  @keyframes sfgem {
+    0% {
+      transform: translate(-50%, -50%) rotate(45deg) scale(0.9);
+      opacity: 0.85;
+    }
+
+    70%,
+    100% {
+      transform: translate(-50%, -50%) rotate(45deg) scale(1.45);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ride {
+    to {
+      offset-distance: 100%;
+    }
+  }
+
+  @keyframes bob {
+
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+
+  @keyframes heroRise {
+    from {
+      transform: translateY(26px);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes heroDrop {
+    0% {
+      transform: translateY(-90px) scaleY(1.15) scaleX(0.85);
+    }
+
+    60% {
+      transform: translateY(0) scaleY(0.82) scaleX(1.14);
+    }
+
+    80% {
+      transform: translateY(-6px) scaleY(1.06) scaleX(0.96);
+    }
+
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes heroIn {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Arabic swaps the display face — Modak has no Arabic glyphs. Lalezar is the
+   Arabic poster face that matches Modak's weight; see lib/fonts.ts. Baloo
+   stands behind it for the ₪ Lalezar does not have. */
+html[dir="rtl"] {
+  --font-display: var(--font-lalezar), var(--font-baloo), cursive;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  :root {
+    /* ── The container, as numbers ──────────────────────────────────────
+       Every storefront surface — header, sections, footer — is laid out
+       against these two values rather than repeating the literals, which is
+       what stopped the rails and the footer drifting out of line with the
+       sections above them on wide screens. */
+    --shell-max: 1320px;
+    --shell-pad: clamp(16px, 4vw, 54px);
+
+    /* Vertical room the floating tab bar needs at the bottom of the page:
+       the bar itself, the cart sticker docked above it, and the phone's home
+       indicator. The footer reserves this so nothing is ever covered — and,
+       just as importantly, so no strip of page background is left showing
+       under the footer. Zero once the bar is gone (see the `dt` query). */
+    --tabbar-h: calc(126px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 900px) {
+    :root {
+      --tabbar-h: 0px;
+    }
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: auto;
+    /* No rubber band. Overscrolling past the last pixel used to expose the
+       cream page background *below* the dark footer, which read as a bug;
+       it also stops an accidental pull-to-refresh wiping a half-typed order. */
+    overscroll-behavior-y: none;
+    /* Keeps the scrollbar's lane when an overlay freezes the page (intro, cart,
+       install sheet), so the page does not jump sideways as it opens and
+       closes. Phones and Macs draw scrollbars over the page: no lane, no-op. */
+    scrollbar-gutter: stable;
+  }
+
+  /* The intro curtain holds the page still from the first paint, before any
+     script has run (once it has, components/site/motion-provider.tsx does). */
+  html:has([data-intro]) {
+    overflow: hidden;
+  }
+
+  /* Same while a modal dialog is open (the console's confirm and badge
+     dialogs): the wheel scrolls the dialog, never the page behind it. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Drop the 300ms double-tap delay on everything tappable. Rails opt back
+     out below — they own the horizontal gesture themselves. */
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  a {
+    color: var(--color-ox);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--color-red);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+  }
+
+  ::placeholder {
+    color: #a98d94;
+  }
+
+  ::selection {
+    background: var(--color-red);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-ox);
+    border-radius: 20px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #e6d2b9;
+  }
+
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ARABIC TYPE
+   ───────────────────────────────────────────────────────────────────────────
+   Everything here sits OUTSIDE every layer on purpose: an unlayered rule beats
+   a layered one whatever its specificity, which is the only way these can win
+   against the Tailwind `tracking-*` / `leading-*` utilities in the markup
+   without sprinkling `rtl:` variants through every component.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Never letter-space Arabic ─────────────────────────────────────────────
+   This is the single biggest thing that made the Arabic side look amateur.
+   Latin display copy here is tracked hard on purpose — .kicker rides at
+   0.22em, .btn at 0.16em, tabs and chips at 0.1–0.14em — and that tracking was
+   being applied to Arabic too. Arabic is a joined script: the space is added
+   *between letters of the same word*, so the joins stretch into long flat
+   rules and every word falls apart into pieces with gaps that read as word
+   gaps. "اطلب الآن" stopped looking like two words and started looking like
+   nine. Latin loses at most 0.22em of swagger on a handful of Arabic-page
+   labels; Arabic gets its words back. */
+html[dir="rtl"] :is(body, body *) {
+  letter-spacing: normal;
+}
+
+/* Baloo's Arabic word-space is set for text sizes; on tracked-out display
+   labels it leaves the words swimming. A hair tighter reads as deliberate. */
+html[dir="rtl"] :is(.kicker, .btn, .chip, .tab-label, .field-label) {
+  word-spacing: -0.04em;
+}
+
+/* ── Arabic display type ──────────────────────────────────────────────────
+   Lalezar carries far more ink than Rakkas did, so the apologetic 2.5px
+   stroke and half-strength cast shadow it needed are gone — the Arabic
+   headings can now take nearly the same treatment as the Latin ones. What it
+   still needs over Modak is leading: Arabic stacks marks above the line and
+   drops tails below it, and Modak's 0.76–0.94 leading would collide them.
+   Only for the display face — a heading set in Baloo (the FAQ questions) keeps
+   the looser leading of body text. */
+html[dir="rtl"] :is(h1, h2, h3).display:not(.hero-title) {
+  /* Room for a kasra under one line and a shadda over the next. */
+  line-height: 1.32 !important;
+}
+
+/* Display type used outside a heading element (hero numbers, panel titles).
+
+   The weight is for the fallback: Lalezar has a single weight and is drawn
+   as it is, while the ₪ borrowed from Baloo comes in at 800 to match it.
+   `font-synthesis` is what keeps the browser from smearing a fake bold over
+   Lalezar to reach that 800. */
+html[dir="rtl"] .display {
+  line-height: 1.12;
+  font-weight: 800;
+  font-synthesis: none;
+}
+
+/* ── The ink outline, in Arabic ───────────────────────────────────────────
+   Arabic letters overlap where they join. A stroke painted over the fill —
+   the default — therefore runs a line through every join and cuts the word
+   into pieces. Painting the stroke first lets the fill cover the joins, so
+   only the outside of the word is outlined.
+
+   That hides the inner half of the stroke, hence widths well above the Latin
+   ones for the same line on the page. And only type that carries an `.ink-*`
+   class gets a width: a stroke with no ink colour falls back to the colour of
+   the text, which swells the letters until they close up. */
+html[dir="rtl"] :is(.ink-2, .ink-3, .ink-fluid, .ink-fluid-lg, .ink-hero, .ink-cream-3, .ink-cream-fluid) {
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  -webkit-text-stroke-width: clamp(3px, 0.1em, 8px);
+}
+
+html[dir="rtl"] .ink-2 {
+  -webkit-text-stroke-width: 4px;
+}
+
+/* ── The cast shadow, in Arabic ───────────────────────────────────────────
+   Drawn as a filter rather than a `text-shadow`, because Safari drops the
+   text-shadow of anything painted stroke-first. The result is the same hard
+   shadow, taken from the finished word.
+
+   The offsets are about three-quarters of the Latin ones. Those are tuned to
+   Modak: fat slabs with wide counters on a flat baseline. Arabic hangs marks
+   above and below its letters, and the full offset fills the gaps inside a
+   word until the shadow stops reading as depth. The `em` half of each pair is
+   for phones, where a 100px headline comes down to 40px and would otherwise
+   drag its desktop shadow along. */
+html[dir="rtl"] :is(.cast-5, .cast-6, .cast-7, .cast-8, .cast-9, .cast-10, .cast-hero, .cast-fluid, .cast-cream-7, .cast-cream-8) {
+  text-shadow: none;
+  filter: drop-shadow(var(--cast));
+}
+
+html[dir="rtl"] .cast-5 {
+  --cast: min(4px, 0.075em) min(4px, 0.09em) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-6 {
+  --cast: min(4px, 0.075em) min(5px, 0.09em) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-7 {
+  --cast: min(5px, 0.075em) min(6px, 0.09em) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-8 {
+  --cast: min(6px, 0.075em) min(6px, 0.09em) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-9 {
+  --cast: min(6px, 0.075em) min(7px, 0.09em) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-10 {
+  --cast: min(7px, 0.075em) min(8px, 0.09em) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-hero {
+  --cast: clamp(5px, 1vw, 15px) clamp(5px, 1vw, 15px) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-fluid {
+  --cast: clamp(3px, 0.42vw, 6px) clamp(3px, 0.46vw, 6px) 0 var(--color-ox);
+}
+
+html[dir="rtl"] .cast-cream-7 {
+  --cast: min(5px, 0.075em) min(6px, 0.09em) 0 var(--color-cream);
+}
+
+html[dir="rtl"] .cast-cream-8 {
+  --cast: min(6px, 0.075em) min(6px, 0.09em) 0 var(--color-cream);
+}
+
+/* ── Small print, in Arabic ───────────────────────────────────────────────
+   The Latin labels go down to 9px because they are capitals, tracked wide.
+   Arabic has no capitals: its letters are told apart by dots, which close up
+   at that size. One step larger across the board — and the room is there,
+   since Arabic gives up the tracking. */
+html[dir="rtl"] :is([class*="text-[9px]"], [class*="text-[9.5px]"], .tab-label) {
+  font-size: 11px;
+}
+
+html[dir="rtl"] :is([class*="text-[10px]"], [class*="text-[10.5px]"], .adm-head, .status-pill) {
+  font-size: 11.5px;
+}
+
+html[dir="rtl"] :is([class*="text-[11px]"], [class*="text-[11.5px]"], .field-label, .chip) {
+  font-size: 12.5px;
+}
+
+/* The hero eyebrow. */
+html[dir="rtl"] [class*="text-[clamp(10.5px"] {
+  font-size: clamp(12px, 1.15vw, 14px);
+}
+
+html[dir="rtl"] .hero-sticker {
+  font-size: clamp(11px, 1.2vw, 14px);
+  line-height: 1.35;
+}
+
+/* The hero headline drives the geometry of everything stacked around it (see
+   the HERO block), so it keeps its own leading rather than the blanket one. */
+html[dir="rtl"] .hero-title {
+  line-height: var(--hero-lh) !important;
+}
+
+/* Lalezar sets a smaller face on the same body, and the bubble word is short
+   in Arabic — at the Latin size it read as a caption dropped on the burger
+   rather than as the stamp it is. */
+html[dir="rtl"] .hero-word>span {
+  font-size: clamp(36px, 5.8vw, 68px);
+}
+
+/* Lenis smooth-scroll runtime styles (vendored so font-src/style-src stay 'self'). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+/* Lenis ships `clip`; `hidden` freezes the page just the same but keeps the
+   scrollbar lane (`scrollbar-gutter` above), so a frozen page does not shift. */
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   UTILITIES — the hand-inked look: hard offset shadows, ink strokes, rotations
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+@layer components {
+
+  /* Hard "sticker" shadow. Colour comes from --shc, overridable via .shc-*. */
+  .sh-3,
+  .sh-4,
+  .sh-5,
+  .sh-6,
+  .sh-7,
+  .sh-8,
+  .sh-9,
+  .sh-10,
+  .sh-12,
+  .sh-14 {
+    --shc: var(--color-ox);
+  }
+
+  .sh-3 {
+    box-shadow: 3px 4px 0 var(--shc);
+  }
+
+  .sh-4 {
+    box-shadow: 4px 5px 0 var(--shc);
+  }
+
+  .sh-5 {
+    box-shadow: 5px 6px 0 var(--shc);
+  }
+
+  .sh-6 {
+    box-shadow: 6px 7px 0 var(--shc);
+  }
+
+  .sh-7 {
+    box-shadow: 7px 8px 0 var(--shc);
+  }
+
+  .sh-8 {
+    box-shadow: 8px 9px 0 var(--shc);
+  }
+
+  .sh-9 {
+    box-shadow: 9px 10px 0 var(--shc);
+  }
+
+  .sh-10 {
+    box-shadow: 10px 11px 0 var(--shc);
+  }
+
+  .sh-12 {
+    box-shadow: 10px 12px 0 var(--shc);
+  }
+
+  .sh-14 {
+    box-shadow: 12px 13px 0 var(--shc);
+  }
+
+  /* Shadow colour modifiers — declared after .sh-* so they win the cascade. */
+  .shc-red {
+    --shc: var(--color-red);
+  }
+
+  .shc-cream {
+    --shc: var(--color-cream);
+  }
+
+  .shc-yolk {
+    --shc: var(--color-yolk);
+  }
+
+  .shc-white {
+    --shc: #fff;
+  }
+
+  .shc-soft {
+    --shc: rgb(76 0 22 / 0.18);
+  }
+
+  /* Ink outline on display type. */
+  .ink-2 {
+    -webkit-text-stroke: 2px var(--color-ox);
+  }
+
+  .ink-3 {
+    -webkit-text-stroke: 3px var(--color-ox);
+  }
+
+  .ink-fluid {
+    -webkit-text-stroke: clamp(2px, 0.4vw, 5px) var(--color-ox);
+  }
+
+  .ink-fluid-lg {
+    -webkit-text-stroke: clamp(2px, 0.5vw, 6px) var(--color-ox);
+  }
+
+  .ink-hero {
+    -webkit-text-stroke: clamp(3px, 0.6vw, 9px) var(--color-ox);
+  }
+
+  .ink-cream-3 {
+    -webkit-text-stroke: 3px var(--color-cream);
+  }
+
+  .ink-cream-fluid {
+    -webkit-text-stroke: clamp(2px, 0.4vw, 5px) var(--color-cream);
+  }
+
+  /* Drop shadow behind display type. */
+  .cast-5 {
+    text-shadow: 5px 6px 0 var(--color-ox);
+  }
+
+  .cast-6 {
+    text-shadow: 6px 7px 0 var(--color-ox);
+  }
+
+  .cast-7 {
+    text-shadow: 7px 8px 0 var(--color-ox);
+  }
+
+  .cast-8 {
+    text-shadow: 8px 9px 0 var(--color-ox);
+  }
+
+  .cast-9 {
+    text-shadow: 9px 10px 0 var(--color-ox);
+  }
+
+  .cast-10 {
+    text-shadow: 10px 11px 0 var(--color-ox);
+  }
+
+  .cast-hero {
+    text-shadow: clamp(6px, 1.4vw, 20px) clamp(6px, 1.4vw, 20px) 0 var(--color-ox);
+  }
+
+  /* Between `.cast-8` and `.cast-hero`: the same weight of shadow as the fixed
+     steps at desktop, but scaled down with the viewport. The fixed ones are
+     tuned to type that stays large; on a headline that clamps down to phone
+     size, 8px of offset stops reading as depth and starts closing the gap
+     between two tightly-led lines until they collide. */
+  .cast-fluid {
+    text-shadow: clamp(4px, 0.55vw, 8px) clamp(5px, 0.62vw, 9px) 0 var(--color-ox);
+  }
+
+  .cast-cream-7 {
+    text-shadow: 7px 8px 0 var(--color-cream);
+  }
+
+  .cast-cream-8 {
+    text-shadow: 8px 9px 0 var(--color-cream);
+  }
+
+  /* ── Textures ─────────────────────────────────────────────────────────── */
+  /* Diagonal barber stripes behind the intro curtain and the admin auth panel. */
+  .stripes-red {
+    background: repeating-linear-gradient(45deg,
+        var(--color-red) 0 60px,
+        transparent 60px 120px);
+  }
+
+  .stripes-red-sm {
+    background: repeating-linear-gradient(45deg,
+        var(--color-red) 0 54px,
+        transparent 54px 108px);
+  }
+
+  /* Sesame on the intro burger's top bun. */
+  .bun-seeds {
+    background-image:
+      radial-gradient(circle at 24% 46%, #fff6e2 3px, transparent 4px),
+      radial-gradient(circle at 44% 34%, #fff6e2 3px, transparent 4px),
+      radial-gradient(circle at 64% 44%, #fff6e2 3px, transparent 4px),
+      radial-gradient(circle at 78% 58%, #fff6e2 3px, transparent 4px),
+      radial-gradient(circle at 34% 62%, #fff6e2 3px, transparent 4px);
+  }
+
+  /* Cream fading to nothing — lets content scroll under the mobile header and
+     the sticky menu filter bar without a hard edge. */
+  .fade-cream {
+    background: linear-gradient(var(--color-cream) 62%, transparent);
+  }
+
+  .fade-cream-late {
+    background: linear-gradient(var(--color-cream) 72%, rgb(245 227 205 / 0));
+  }
+
+  /* Dashed rules used as section separators and card dividers. */
+  .rule-dash {
+    height: 3px;
+    background: repeating-linear-gradient(90deg,
+        var(--color-ox) 0 10px,
+        transparent 10px 20px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LAYOUT — one shell for every customer-facing section
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* The single container every storefront surface shares — sections, the
+     fixed header, the footer. Sections own their vertical rhythm; the shell
+     owns width + gutters, so nothing drifts. */
+  .shell {
+    width: 100%;
+    max-width: var(--shell-max);
+    margin-inline: auto;
+    padding-inline: var(--shell-pad);
+  }
+
+  /* Reading-width column nested *inside* the shell (legal copy, FAQs). */
+  .shell-prose {
+    width: 100%;
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  /* Slightly tighter column for centred hero/lede blocks. */
+  .shell-tight {
+    width: 100%;
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  /* ── Vertical rhythm ───────────────────────────────────────────────────
+     Four steps, and pages compose from them instead of inventing a clamp per
+     section. Sections that used bespoke values now land on this scale, which
+     is most of what makes the pages feel like one document. */
+  .sec {
+    padding-block: clamp(52px, 7vw, 104px);
+  }
+
+  .sec-md {
+    padding-block: clamp(42px, 5.6vw, 84px);
+  }
+
+  .sec-sm {
+    padding-block: clamp(34px, 5vw, 66px);
+  }
+
+  .sec-t {
+    padding-top: clamp(24px, 4vw, 54px);
+  }
+
+  .sec-t-md {
+    padding-top: clamp(42px, 5.6vw, 84px);
+  }
+
+  .sec-b {
+    padding-bottom: clamp(52px, 7vw, 100px);
+  }
+
+  .sec-b-md {
+    padding-bottom: clamp(42px, 5.6vw, 84px);
+  }
+
+  /* ── When the owner hides a section ────────────────────────────────────
+     The half-padded steps above lean on a neighbour for their other half.
+     Any section can be switched off from the page settings, so when that
+     neighbour is gone — the section now opens or closes the page, or sits
+     against a coloured `.band` — it brings the missing half itself. With
+     every section showing, none of these match. */
+  main> :is(.sec-b, .sec-b-md):not(.sec-t, .sec-t-md):first-of-type {
+    padding-top: clamp(24px, 4vw, 54px);
+  }
+
+  main>.band+ :is(.sec-b, .sec-b-md):not(.sec-t, .sec-t-md) {
+    padding-top: clamp(42px, 5.6vw, 84px);
+  }
+
+  main> :is(.sec-t, .sec-t-md):not(.sec-b, .sec-b-md):is( :last-of-type,
+    :has(+ .band),
+    :has(+ :is(.sec-b, .sec-b-md):not(.sec-t, .sec-t-md))) {
+    padding-bottom: clamp(42px, 5.6vw, 84px);
+  }
+
+  /* Two ruled bands that end up touching share one rule, not a double one. */
+  main>.band-ruled+.band-ruled {
+    border-top-width: 0 !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COMPONENTS
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* ── Display type ─────────────────────────────────────────────────────── */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── Kicker / eyebrow pill ────────────────────────────────────────────── */
+  .kicker {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 8px 18px 5px;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    white-space: nowrap;
+  }
+
+  /* ── Buttons ──────────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+    transition:
+      transform 0.22s ease,
+      background-color 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .btn-xl {
+    border: 5px solid var(--color-ox);
+    padding: 17px 34px 13px;
+    font-size: clamp(13px, 1.3vw, 16px);
+  }
+
+  .btn-lg {
+    border: 5px solid var(--color-ox);
+    padding: 17px 24px 13px;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+  }
+
+  .btn-md {
+    border: 4px solid var(--color-ox);
+    padding: 15px 28px 11px;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+  }
+
+  .btn-sm {
+    border: 4px solid var(--color-ox);
+    padding: 13px 22px 10px;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+  }
+
+  .btn-xs {
+    border-radius: 999px;
+    padding: 12px 22px 9px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+
+  .btn-lift:hover {
+    transform: translateY(-3px);
+  }
+
+  .btn-tilt-l:hover {
+    transform: rotate(-2deg) translateY(-3px);
+  }
+
+  .btn-tilt-r:hover {
+    transform: rotate(2deg) translateY(-3px);
+  }
+
+  /* ── Cards ────────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--color-cream2);
+    border: 5px solid var(--color-ox);
+    border-radius: 30px;
+  }
+
+  .menu-results .card {
+    height: 100% !important;
+  }
+
+  .card-4 {
+    border-width: 4px;
+  }
+
+  @media (min-width: 900px) {
+    .card-hover {
+      transition: transform 0.3s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-8px);
+    }
+
+    .card-hover-l:hover {
+      transform: translateY(-8px) rotate(-1deg);
+    }
+
+    .card-hover-r:hover {
+      transform: translateY(-8px) rotate(1deg);
+    }
+
+  }
+
+  /* ── Form controls ────────────────────────────────────────────────────── */
+  .field {
+    width: 100%;
+    background: #fff;
+    border: 4px solid var(--color-ox);
+    border-radius: 16px;
+    padding: 15px 18px 12px;
+    font-weight: 600;
+    transition: border-color 0.2s ease;
+  }
+
+  .field:focus {
+    border-color: var(--color-red);
+  }
+
+  /* Something this person may look at but not change. */
+  .field:disabled {
+    background: var(--color-cream);
+    border-color: rgb(76 0 22 / 0.35);
+    color: var(--color-body);
+    cursor: not-allowed;
+  }
+
+  .field-round {
+    border-radius: 999px;
+    padding: 15px 22px 12px;
+  }
+
+  .field-area {
+    resize: vertical;
+    line-height: 1.5;
+    padding: 15px 18px;
+  }
+
+  .field-admin {
+    border-width: 3.5px;
+    border-radius: 14px;
+    padding: 13px 16px 10px;
+  }
+
+  .field-invalid,
+  .field-invalid:focus {
+    border-color: var(--color-red);
+    background: #fff6f5;
+  }
+
+  .field-select {
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .field-label {
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--color-ox);
+  }
+
+  /* ── Validation ───────────────────────────────────────────────────────
+     Errors are sticker chips, not bare coloured text.
+     Both used to paint red — the message in red ink, the banner in white on
+     red — and both failed somewhere: the newsletter sits on the red band, so
+     its error was red on red and simply never appeared, and white on the old #f91814
+     is 4.06:1, under AA for text this size.
+     Ink copy on white is 15.9:1 and reads on cream, on white, on yolk and on
+     the red band alike; the red rule and the alert glyph carry the meaning,
+     so nothing depends on colour on its own. */
+  .field-error,
+  .form-alert {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    color: var(--color-ox);
+    border: 3px solid var(--color-red);
+    font-weight: 800;
+  }
+
+  .field-error>svg,
+  .form-alert>svg {
+    color: var(--color-red);
+  }
+
+  .field-error {
+    justify-self: start;
+    gap: 7px;
+    max-width: 100%;
+    border-radius: 999px;
+    padding: 7px 14px 5px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-wrap: pretty;
+    box-shadow: 0 3px 0 var(--color-ox);
+  }
+
+  /* Form-level failure banner — same chip, full width. */
+  .form-alert {
+    display: flex;
+    gap: 10px;
+    border-radius: 16px;
+    padding: 13px 16px 10px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    box-shadow: 4px 5px 0 var(--color-ox);
+    animation: pop 0.3s ease both;
+  }
+
+  /* ── Admin data tables ────────────────────────────────────────────────── */
+  .adm-panel {
+    background: var(--color-cream2);
+    border: 4px solid var(--color-ox);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .adm-row {
+    display: grid;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 2px dashed rgb(76 0 22 / 0.2);
+    transition: background-color 0.2s ease;
+  }
+
+  .adm-row:hover {
+    background: var(--color-cream);
+  }
+
+  .adm-head {
+    display: grid;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 18px;
+    background: var(--color-cream);
+    border-bottom: 4px solid var(--color-ox);
+    font-weight: 800;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    color: var(--color-ox);
+  }
+
+  /* Column templates — kept here so header and body can never drift apart. */
+  .cols-cats {
+    grid-template-columns: 58px minmax(190px, 1.7fr) 1.1fr 0.8fr 0.7fr 0.9fr 106px;
+  }
+
+  .cols-prods {
+    grid-template-columns: 58px minmax(200px, 1.8fr) 1fr 0.8fr 1fr 0.9fr 106px;
+  }
+
+  .cols-staff {
+    grid-template-columns: minmax(200px, 1.3fr) minmax(230px, 1.9fr) 0.75fr 1.1fr 0.9fr 106px;
+  }
+
+  .cols-orders {
+    grid-template-columns: 0.8fr 1.5fr 1fr 0.9fr 0.8fr;
+  }
+
+  /* The orders page: number, placed, customer, where/when, items, total,
+     payment, status. A customer's own page drops the customer column. */
+  .cols-ord {
+    grid-template-columns: 82px 96px minmax(160px, 1.3fr) minmax(150px, 1.2fr) 54px 92px 118px 136px;
+  }
+
+  .cols-ord-c {
+    grid-template-columns: 82px 96px minmax(150px, 1.3fr) 54px 92px 118px 136px;
+  }
+
+  .cols-cust {
+    grid-template-columns: minmax(180px, 1.4fr) 140px 80px 110px 120px 90px;
+  }
+
+  /* Subscribers: email, language, status, joined, actions. */
+  .cols-subs {
+    grid-template-columns: minmax(220px, 1.6fr) 90px 130px 170px minmax(170px, 1fr);
+  }
+
+  /* Emails sent to the list: subject, kind, progress, status, date. */
+  .cols-camp {
+    grid-template-columns: minmax(220px, 1.6fr) 120px 150px 120px 170px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 2.5px solid var(--color-ox);
+    display: grid;
+    place-items: center;
+    transition: background-color 0.2s ease;
+  }
+
+  .chip {
+    border: 3px solid var(--color-ox);
+    border-radius: 999px;
+    padding: 10px 16px 7px;
+    font-weight: 800;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    transition: transform 0.2s ease;
+  }
+
+  .chip:hover {
+    transform: translateY(-2px);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    border: 2px solid var(--color-ox);
+    border-radius: 999px;
+    padding: 5px 11px 3px;
+    white-space: nowrap;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   HERO
+   ───────────────────────────────────────────────────────────────────────────
+   One stage with three things stacked in it: the headline in flow, the burger
+   absolutely centred *on top of* it, and the bubble word over the burger's
+   lower third. Everything is derived from two numbers — how wide the shot is
+   (--hero-w) and how big the headline is (--hero-t) — so the whole composition
+   re-proportions from those two lines and nothing has to be re-tuned per
+   breakpoint. That matters most in the middle of the range, where a fixed
+   overlap either buries the type under the bun or leaves the two floating
+   apart with a gap between them.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .hero-stage {
+    /* ── The two dials ─────────────────────────────────────────────────── */
+    --hero-w: min(430px, 66vw);
+    --hero-t: clamp(58px, 12.4vw, 142px);
+    --hero-lh: 0.82;
+
+    /* ── Everything else, derived ──────────────────────────────────────── */
+    /* public/burgerH.webp is 1080 × 856. */
+    --hero-h: calc(var(--hero-w) * 0.7926);
+    /* How far the shot bites into the line above it and the line below it —
+       a third of a line each, which covers the letters' shoulders and leaves
+       their tops and baselines reading. */
+    --hero-lap: calc(var(--hero-t) * var(--hero-lh) * 0.34);
+
+    position: relative;
+    width: 100%;
+    /* Narrower than the shell on purpose: the badges pin to this box's
+       corners, and against the full 1320px shell they drifted so far from the
+       headline they read as page furniture rather than as stickers on it. */
+    max-width: 880px;
+    margin-inline: auto;
+    /* A band above the headline that the badges live in on phones. From `dt`
+       up the type no longer runs the full width, so they move onto its top
+       corners and the band collapses — see .hero-frame for why adding it here
+       does not shunt the burger off the type. */
+    padding-top: 56px;
+  }
+
+  @media (min-width: 900px) {
+    .hero-stage {
+      padding-top: 0;
+    }
+  }
+
+  /* The shot and the bubble word are centred on the HEADLINE, not on the
+     stage — so the stage can carry the badge band (or any other padding)
+     without dragging the burger down off the type it is supposed to sit on. */
+  .hero-frame {
+    position: relative;
+  }
+
+  /* Lalezar sets a smaller face on the same body than Modak does, and Arabic
+     needs the leading back — so the type steps up and the lines open out. */
+  html[dir="rtl"] .hero-stage {
+    /* Smaller than the Latin size and opened out, which lands the Arabic
+       poster on the same overall height as the English one — that is what
+       keeps the order buttons on the first screen in both languages. */
+    --hero-t: clamp(54px, 11.4vw, 128px);
+    --hero-lh: 1;
+  }
+
+  .hero-title {
+    font-size: var(--hero-t);
+    line-height: var(--hero-lh);
+  }
+
+  /* The seam the burger sits in: the shot's height, less the bite it takes out
+     of each line. Never negative, however far --hero-w is dialled down. */
+  .hero-seam {
+    display: block;
+    height: max(0px, calc(var(--hero-h) - 2 * var(--hero-lap)));
+  }
+
+  .hero-shot {
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    transform: translateY(-50%);
+    /* Purely decorative and it covers half the headline — never eat a tap. */
+    pointer-events: none;
+  }
+
+  .hero-img {
+    width: var(--hero-w);
+    max-width: 100%;
+    height: auto;
+    /* Hard offset shadow rather than a soft one: the burger is a cutout laid
+       on the page, the same as every sticker, card and button around it. */
+    filter: drop-shadow(8px 12px 0 rgb(76 0 22 / 0.13));
+  }
+
+  /* The bubble word, stamped on the burger's lower half. Kept clear of the
+     second headline line, which the shot itself is already overlapping. */
+  .hero-word {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% + var(--hero-h) * 0.12);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  /* ── Entrance ─────────────────────────────────────────────────────────
+     The hero deliberately does NOT use the `data-reveal` ScrollTrigger every
+     other section uses. That fires at "top 90%", and in Arabic — where the
+     display face is taller and the copy runs longer — the row holding ORDER
+     NOW landed a few pixels below the trigger line, so the primary call to
+     action sat at opacity 0 on a screen it was fully inside of until the
+     visitor happened to scroll. Nothing above the fold should be waiting on a
+     scroll event: these play on load, staggered by an inline delay.
+
+     Anything with a resting angle keeps it on an inner element — this
+     animation ends on `transform: translateY(0)` and would otherwise flatten
+     the rotation out from under it. */
+  .hero-in {
+    animation: heroIn 0.8s var(--ease-smash) both;
+  }
+
+  /* First visit, the intro curtain is over the page for about five seconds —
+     long enough for the whole entrance to play out behind it, leaving the
+     visitor to arrive at a hero that has already finished moving. So it waits:
+     the curtain is a preceding sibling of <main> and unmounts when it lifts,
+     which resumes these exactly where they were paused. */
+  [data-intro]~main [data-sec="hero"] :is(.hero-in, .hero-rise, .hero-drop, .animate-drop) {
+    animation-play-state: paused;
+  }
+
+  /* The headline and the burger are the page's main content, so they are
+     painted from the very first frame and only *move* into place — never
+     faded up from invisible. Content at opacity 0 does not count as shown, and
+     behind the first visit's curtain that would leave the page "blank" for
+     seconds to the browser, to search engines, and to screen magnifiers. */
+  .hero-rise {
+    animation: heroRise 0.8s var(--ease-smash) both;
+  }
+
+  .hero-drop {
+    animation: heroDrop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  /* Rotated sticker badges. */
+  .hero-sticker {
+    display: inline-block;
+    max-width: min(34vw, 200px);
+    border: 4px solid var(--color-ox);
+    border-radius: 999px;
+    padding: 9px 14px 6px;
+    font-weight: 800;
+    font-size: clamp(9px, 1.15vw, 13px);
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-align: center;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOBILE TAB BAR
+   ───────────────────────────────────────────────────────────────────────────
+   Five slots on a raised sticker bar, with the order button docked in the
+   middle one. Three things are structural, so they are fixed here rather than
+   in the markup:
+
+     • the whole middle button was translated upwards, which took its label
+       with it — the "CART" caption sat 20px above its four neighbours. Only
+       the shape lifts now; the label stays on the shared baseline.
+     • its ink outline ran straight into the bar's own, so the two borders
+       merged into a shapeless blob wherever they crossed. It now carries a
+       die-cut cream ring, exactly like a sticker slapped onto the bar, and
+       reads as a deliberate object at any size.
+     • the shape is a rhombus rather than a disc — the one control on the bar
+       that is not a destination, so it should not be a bigger version of its
+       neighbours. It is a real square turned 45°, which is what lets it keep
+       the border, the ring and the hard offset shadow the rest of the site is
+       drawn with; the icon and the count live outside the turn and stay
+       upright. Size is a single dial, `--gem`.
+
+   Everything sits above `env(safe-area-inset-bottom)` so the home indicator
+   never eats a tap.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 950;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    /* The bar is narrower than the viewport — let taps through beside it. */
+    pointer-events: none;
+  }
+
+  .tabbar-inner {
+    /* Shared with the marker track below, so the sliding dash stays centred on
+       its slot no matter what the padding is at a given width. */
+    --tab-pad: 8px;
+    position: relative;
+    pointer-events: auto;
+    margin-inline: auto;
+    max-width: 520px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    gap: 2px;
+    border: 5px solid var(--color-ox);
+    border-radius: 30px;
+    background: var(--color-cream2);
+    padding: 8px var(--tab-pad) 7px;
+    box-shadow:
+      0 7px 0 var(--color-ox),
+      0 18px 30px rgb(76 0 22 / 0.28);
+  }
+
+  /* Five slots on a 320px phone leaves ~52px a column, and "CONTACT" at the
+     normal tracking runs past that and gets sliced. Claw back the gutters,
+     tighten the caption, and take the disc down a size. */
+  @media (max-width: 360px) {
+    .tabbar {
+      padding-inline: 8px;
+    }
+
+    .tabbar-inner {
+      --tab-pad: 6px;
+    }
+
+    .tab,
+    .tab-cart {
+      padding-inline: 0;
+    }
+
+    .tab-label {
+      font-size: 9px;
+      letter-spacing: 0.02em;
+    }
+
+    .tab-cart-disc {
+      --gem: 38px;
+      --gem-r: 9px;
+      top: -27px;
+    }
+
+    .tab-cart-icon {
+      width: 21px;
+      height: 21px;
+    }
+  }
+
+  .tab {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 5px;
+    min-height: 48px;
+    border-radius: 18px;
+    padding: 8px 2px 6px;
+    /* Ink rather than the muted mauve: #8a6a72 on cream was 3.79:1, under AA
+       for a 10px caption. The active tab is told apart by its yolk pill and
+       its lift, not by draining the colour out of the other four. */
+    color: var(--color-body2);
+    transition:
+      background-color 0.28s ease,
+      color 0.28s ease,
+      transform 0.3s var(--ease-boing);
+  }
+
+  .tab[aria-current="page"] {
+    background: var(--color-yolk);
+    color: var(--color-ox);
+    transform: translateY(-4px);
+  }
+
+  .tab:active {
+    transform: translateY(1px) scale(0.95);
+  }
+
+  .tab-label {
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    line-height: 1;
+  }
+
+  /* ── Slot 3: the order sticker ────────────────────────────────────────── */
+  .tab-cart {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 5px;
+    min-height: 48px;
+    padding: 8px 2px 6px;
+    color: var(--color-ox);
+  }
+
+  /* Reserves the icon row so the caption lands on the same baseline as the
+     four real tabs — the disc above is out of flow. */
+  .tab-cart-slot {
+    height: 23px;
+  }
+
+  /* The positioning box only. It is *not* the visible shape — see .tab-cart-gem
+     — so the icon and the count can sit inside it and stay upright.
+
+     `--gem` is the side of the square before it is turned; the box has to be
+     its diagonal (× √2) or the corners of the rhombus would be clipped. Every
+     other measurement below is derived from it, so resizing the button at a
+     breakpoint is one line. */
+  .tab-cart-disc {
+    --gem: 44px;
+    /* Small enough that the four points stay points — at 14px the corners eat
+       them and the shape reads as a squircle instead of a rhombus. */
+    --gem-r: 10px;
+    /* A hard shadow that reads as straight down *after* the 45° turn. Shadow
+       offsets are applied in the element's own coordinates and rotated with
+       it, so a plain `0 6px` would fall diagonally to the left; (d, d) with
+       d = 5 / √2 comes back out pointing at the floor. */
+    --gem-drop: 3.536px;
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: calc(var(--gem) * 1.4142);
+    height: calc(var(--gem) * 1.4142);
+    transform: translateX(-50%);
+    transition: transform 0.22s var(--ease-boing);
+  }
+
+  /* The rhombus itself: a rounded square on its point.
+     Turning a real square is what keeps the ink outline, the die-cut ring and
+     the hard offset shadow as genuine borders and box-shadows — a clip-path
+     diamond can carry none of the three, and the whole design system is built
+     out of exactly those. */
+  .tab-cart-gem {
+    position: absolute;
+    /* Above the pulse, below the icon — the pulse has to start life hidden
+       behind the shape it grows out of, and .tab-cart-disc is a transformed
+       element, so this z-index is scoped to the button. */
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    width: var(--gem);
+    height: var(--gem);
+    border: 5px solid var(--color-ox);
+    border-radius: var(--gem-r);
+    background: var(--color-red);
+    transform: translate(-50%, -50%) rotate(45deg);
+    /* Ring first so it paints over the shadows; the hard offset is spread to
+       match it, which is what keeps the offset visible outside the ring. */
+    box-shadow:
+      0 0 0 3px var(--color-cream2),
+      var(--gem-drop) var(--gem-drop) 0 2px var(--color-ox),
+      calc(var(--gem-drop) * 1.8) calc(var(--gem-drop) * 1.8) 11px rgb(76 0 22 / 0.22);
+    transition:
+      box-shadow 0.22s ease,
+      background-color 0.25s ease;
+  }
+
+  .tab-cart:active .tab-cart-disc {
+    transform: translateX(-50%) translateY(4px);
+  }
+
+  .tab-cart:active .tab-cart-gem {
+    background: var(--color-ox);
+    /* Half the offset, so the button visibly sinks onto its own shadow. */
+    box-shadow:
+      0 0 0 3px var(--color-cream2),
+      calc(var(--gem-drop) / 2.5) calc(var(--gem-drop) / 2.5) 0 2px var(--color-ox),
+      var(--gem-drop) var(--gem-drop) 7px rgb(76 0 22 / 0.3);
+  }
+
+  /* Upright, and above the gem — the icon is the one part of this button that
+     must never look tilted. */
+  .tab-cart-icon {
+    position: relative;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    color: #fff;
+  }
+
+  .tab-cart-badge {
+    position: absolute;
+    /* Pinned to the rhombus's upper edge rather than the corner of its bounding
+       box — the corner is empty diagonal space, and a badge parked there floats
+       away from the shape. */
+    top: 1px;
+    inset-inline-end: -1px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    min-width: 25px;
+    height: 25px;
+    padding-inline: 6px;
+    border: 3px solid var(--color-ox);
+    border-radius: 999px;
+    background: var(--color-yolk);
+    color: var(--color-ox);
+    font-weight: 800;
+    font-size: 12px;
+    line-height: 1;
+    /* The same die-cut trick the gem uses against the bar, for the same reason:
+       badge and gem are both outlined in ox, and where the two outlines met
+       they fused into one dark mass instead of reading as a sticker on a
+       sticker. Cream ring first, then the hard drop spread to match it. */
+    box-shadow:
+      0 0 0 2px var(--color-cream2),
+      0 3px 0 2px var(--color-ox);
+    animation: pop 0.3s var(--ease-boing) both;
+  }
+
+  /* Pulse — the same rhombus, growing outward from under the gem. It keeps the
+     rotation inside the keyframes, because a transform is one value: dropping
+     the 45° for a frame would spin the outline back into a square. */
+  .tab-cart-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--gem);
+    height: var(--gem);
+    border: 3px solid var(--color-red);
+    border-radius: var(--gem-r);
+    /* `both` matters under prefers-reduced-motion: the safety block clamps every
+       animation to one 0.01ms pass, and without a fill the ring would snap back
+       to its unanimated state — an untransformed red square parked off-centre.
+       Holding the last frame leaves it at opacity 0, which is the right
+       reduced-motion answer for a decorative pulse. */
+    animation: sfgem 2.2s ease-out infinite both;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DYNAMIC STATE — values written via CSSOM (never a style attribute)
+   Every rule below reads a custom property set by lib/hooks/use-style-vars.ts.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+
+  /* Scroll-progress bar: --sf-progress 0 → 1 */
+  .bar-progress {
+    height: 100%;
+    width: 100%;
+    transform: scaleX(var(--sf-progress, 0));
+    transform-origin: left center;
+    background: linear-gradient(90deg,
+        var(--color-red),
+        var(--color-amber),
+        var(--color-yolk));
+  }
+
+  html[dir="rtl"] .bar-progress {
+    transform-origin: right center;
+  }
+
+  /* Magnetic cursor ring: --sf-x/--sf-y px, --sf-scale */
+  .cursor-ring {
+    transform: translate(var(--sf-x, -100px), var(--sf-y, -100px)) scale(var(--sf-scale, 1));
+  }
+
+  /* Intro progress meter: --sf-pct % */
+  .meter-fill {
+    height: 100%;
+    width: var(--sf-pct, 0%);
+    transition: width 0.35s ease;
+    background: linear-gradient(90deg,
+        var(--color-red),
+        var(--color-amber),
+        var(--color-yolk));
+  }
+
+  /* Header nav pill: --sf-pill-start / --sf-pill-w */
+  .nav-pill {
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    inset-inline-start: var(--sf-pill-start, 7px);
+    width: var(--sf-pill-w, 0px);
+    border-radius: 999px;
+    background: var(--color-ox);
+    transition:
+      inset-inline-start 0.45s var(--ease-pill),
+      width 0.45s var(--ease-pill);
+  }
+
+  /* Mobile tab indicator: --sf-tab 0..4, --sf-tab-on 0|1.
+     The track is inset by the bar's own padding and the marker is exactly one
+     column wide, so `100% + 2px` (a column plus a gap) lands it dead centre on
+     every slot instead of drifting a pixel or two per step. */
+  .tab-marker-track {
+    position: absolute;
+    top: -3px;
+    inset-inline: var(--tab-pad, 8px);
+    height: 6px;
+    pointer-events: none;
+  }
+
+  .tab-marker {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc((100% - 8px) / 5);
+    display: grid;
+    place-items: center;
+    transform: translateX(calc(var(--sf-tab, 0) * (100% + 2px))) scaleX(var(--sf-tab-on, 1));
+    transition: transform 0.45s var(--ease-boing);
+  }
+
+  html[dir="rtl"] .tab-marker {
+    transform: translateX(calc(var(--sf-tab, 0) * (-100% - 2px))) scaleX(var(--sf-tab-on, 1));
+  }
+
+  /* Meter bars (dashboard sparkline + top-seller progress): --sf-h / --sf-w */
+  .meter-bar {
+    height: var(--sf-h, 0%);
+  }
+
+  .meter-track>span {
+    display: block;
+    height: 100%;
+    width: var(--sf-w, 0%);
+    border-radius: 999px;
+  }
+
+  /* Floating hero stickers keep their own resting angle through --fl-a/--fl-b. */
+  .floaty {
+    animation: fl 5s ease-in-out infinite;
+  }
+
+  .floaty-slow {
+    animation: fl 6.5s ease-in-out infinite;
+  }
+
+  .floaty-tilt-a {
+    --fl-a: 12deg;
+    --fl-b: 20deg;
+  }
+
+  .floaty-tilt-b {
+    --fl-a: -8deg;
+    --fl-b: -2deg;
+  }
+
+  /* Cart drawer slide */
+  .drawer-panel {
+    transform: translateX(104%);
+    transition: transform 0.5s var(--ease-smash);
+    will-change: transform;
+  }
+
+  html[dir="rtl"] .drawer-panel {
+    transform: translateX(-104%);
+  }
+
+  .drawer-open .drawer-panel,
+  html[dir="rtl"] .drawer-open .drawer-panel {
+    transform: translateX(0);
+  }
+
+  .drawer-scrim {
+    opacity: 0;
+    transition: opacity 0.42s ease;
+  }
+
+  .drawer-open .drawer-scrim {
+    opacity: 1;
+  }
+
+  /* ── Add-to-home-screen sheet ──────────────────────────────────────────
+     Same two-part pattern as the cart drawer — a scrim that fades and a panel
+     that slides — but on the block axis, so unlike `.drawer-panel` there is
+     no RTL variant to keep in step: a sheet rising from the bottom edge rises
+     from the same edge in both directions. It overshoots to 104% so the ink
+     border and its hard shadow clear the screen before the sheet settles. */
+  .a2hs-sheet {
+    transform: translateY(104%);
+    transition: transform 0.55s var(--ease-smash);
+    will-change: transform;
+  }
+
+  .a2hs-open .a2hs-sheet {
+    transform: translateY(0);
+  }
+
+  .a2hs-scrim {
+    opacity: 0;
+    transition: opacity 0.42s ease;
+  }
+
+  .a2hs-open .a2hs-scrim {
+    opacity: 1;
+  }
+
+  /* Admin sidebar collapse */
+  .side-rail {
+    width: 258px;
+    transition: width 0.35s var(--ease-smash);
+  }
+
+  .side-rail[data-collapsed="true"] {
+    width: 84px;
+  }
+
+  /* On phones it is a drawer over the page. `visibility` keeps a closed one out
+     of the tab order. */
+  @media (width < 900px) {
+    .side-rail {
+      visibility: hidden;
+      translate: -100%;
+      transition:
+        translate 0.3s var(--ease-smash),
+        visibility 0.3s;
+    }
+
+    .side-rail:dir(rtl) {
+      translate: 100%;
+    }
+
+    .side-rail[data-drawer="true"] {
+      visibility: visible;
+      translate: none;
+    }
+  }
+
+  /* Feature toggle knob */
+  .switch-knob {
+    position: absolute;
+    top: 2px;
+    inset-inline-start: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid var(--color-ox);
+    transition: inset-inline-start 0.25s cubic-bezier(0.3, 1.4, 0.4, 1);
+  }
+
+  [data-on="true"]>.switch-knob {
+    inset-inline-start: 22px;
+  }
+
+  /* Delivery-rider dot tracing the dashed route on the coverage map. */
+  .rider {
+    position: absolute;
+    inset: 0;
+    offset-path: path("M40,230 C200,60 340,270 500,140 C660,20 780,250 960,90"
+      );
+    offset-rotate: 0deg;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-red);
+    border: 4px solid var(--color-ox);
+    animation: ride 7s linear infinite;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MARQUEE
+   ───────────────────────────────────────────────────────────────────────────
+   A strip of two identical halves that slides by exactly one of them and
+   starts over unseen (components/site/marquee.tsx). Each half is at least as
+   wide as the window, so there is always text behind the part that has left.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .marquee-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    width: max-content;
+    min-width: 200%;
+    white-space: nowrap;
+  }
+
+  /* An Arabic track hangs from the right edge and runs out past the left one,
+     so its spare half is on the left: it has to travel to the right. Sent to
+     the left like the English one, it walks away from its own edge and leaves
+     the band empty behind it. */
+  html[dir="rtl"] .marquee-track {
+    --mq-to: 50%;
+  }
+
+  .marquee-half {
+    display: flex;
+  }
+
+  /* Any room left over in a half is shared out around every phrase and every
+     dot, so the spacing stays even, the meeting point included. */
+  .marquee-phrase {
+    display: flex;
+    flex: 1 0 auto;
+    justify-content: space-around;
+  }
+
+  .marquee-phrase::after {
+    content: "·";
+    margin-inline: 0.27em;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CAROUSEL
+   ───────────────────────────────────────────────────────────────────────────
+   A row of cards on the browser's own scrolling (components/site/carousel.tsx).
+   Outside every @layer on purpose, and scoped under `.sf-*`, so nothing here
+   can shadow a Tailwind utility.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* The rail spills past its own box — cards are tilted and carry 8–10px offset
+   shadows — so the clipping happens on the section's shell, sideways only. */
+.sf-clip {
+  /* overflow-x: clip; */
+  overflow-y: visible;
+}
+
+/* The track is a native scroll box with CSS snapping. A scroll box clips on
+   both axes, so it reaches out to the window's edges (where the next card
+   peeks in) and past the cards' tilt and hard shadow above and below, then
+   pads itself back in by the same amounts: the cards sit exactly where they
+   did, and nothing of them is cut off. Slides-per-view and the gap come from
+   the variant below. */
+.sf-track {
+  --spv: 1.12;
+  --gap: 16px;
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-block: -16px -28px;
+  padding-block: 16px 28px;
+  /* Out to the window's edges (the shell or the page clips it from there),
+     with the first card still lined up with the column. */
+  --sf-out: max(0px, calc(50vw - 50%));
+  margin-inline: calc(-1 * var(--sf-out));
+  padding-inline: calc(var(--sf-out) + 5px);
+  /* Must equal the padding. A percentage here would be of the track itself,
+     not of the column, so components/site/use-rail.ts sets the exact pixels;
+     this is the right answer until then whenever the window is narrower than
+     the shell's maximum, i.e. on every phone and most laptops. */
+  scroll-padding-inline: calc(var(--shell-pad) + 5px);
+}
+
+.sf-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (pointer: fine) {
+  .sf-track {
+    cursor: grab;
+  }
+}
+
+.sf-track[data-dragging] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+/* Equal-height cards: the slide takes its height from the row, the card fills
+   the slide. Without both, a short card leaves a ragged bottom edge. */
+.sf-slide {
+  flex: 0 0 calc((100% - (var(--spv) - 1) * var(--gap)) / var(--spv));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.sf-slide>* {
+  height: 100%;
+}
+
+/* Slides per view, by window width. The fractions are the peek; the top step
+   is whole, because at that width the rail usually shows everything anyway. */
+.sf-track[data-variant="gallery"] {
+  --spv: 1.5;
+  --gap: 14px;
+}
+
+.sf-track[data-variant="wide"] {
+  --spv: 1.06;
+  --gap: 14px;
+}
+
+@media (min-width: 480px) {
+  .sf-track[data-variant="gallery"] {
+    --spv: 2.25;
+    --gap: 18px;
+  }
+}
+
+@media (min-width: 560px) {
+  .sf-track[data-variant="cards"] {
+    --spv: 2.1;
+    --gap: 20px;
+  }
+
+  .sf-track[data-variant="wide"] {
+    --spv: 1.75;
+    --gap: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  .sf-track[data-variant="gallery"] {
+    --spv: 3.25;
+    --gap: 22px;
+  }
+}
+
+@media (min-width: 900px) {
+  .sf-track[data-variant="cards"] {
+    --spv: 3.1;
+    --gap: 24px;
+  }
+
+  .sf-track[data-variant="wide"] {
+    --spv: 2.3;
+    --gap: 24px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .sf-track[data-variant="gallery"] {
+    --spv: 4.25;
+    --gap: 26px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .sf-track[data-variant="cards"] {
+    --spv: 4;
+    --gap: 28px;
+  }
+
+  .sf-track[data-variant="wide"] {
+    --spv: 3;
+    --gap: 26px;
+  }
+}
+
+/* ── Arrows ─────────────────────────────────────────────────────────────────
+   Same sticker vocabulary as every other control: ink outline, hard offset,
+   lift on hover, press down on tap. Disabled at either end. */
+.sf-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sf-nav {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border: 4px solid var(--color-ox);
+  border-radius: 999px;
+  background: var(--color-cream2);
+  color: var(--color-ox);
+  box-shadow: 0 4px 0 var(--color-ox);
+  transition:
+    transform 0.2s var(--ease-boing),
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    opacity 0.22s ease;
+}
+
+.sf-nav:hover {
+  background: var(--color-yolk);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--color-ox);
+}
+
+.sf-nav:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--color-ox);
+}
+
+.sf-nav:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+  transform: none;
+  box-shadow: 0 4px 0 var(--color-ox);
+}
+
+/* On the dark reviews band the outline flips to cream and the shadow to red. */
+.sf-nav-dark {
+  border-color: var(--color-cream);
+  box-shadow: 0 4px 0 var(--color-red);
+}
+
+.sf-nav-dark:hover {
+  box-shadow: 0 6px 0 var(--color-red);
+}
+
+.sf-nav-dark:active {
+  box-shadow: 0 2px 0 var(--color-red);
+}
+
+.sf-nav-dark:disabled {
+  box-shadow: 0 4px 0 var(--color-red);
+}
+
+/* ── Dots ───────────────────────────────────────────────────────────────────
+   The mark is 12px, but the button around it is a 34px target — the dot is
+   the affordance, not the hit area. The active one stretches into a dash. */
+.sf-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.sf-dot {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding-inline: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.sf-dot-i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--color-ox);
+  border-radius: 999px;
+  background: var(--color-cream2);
+  transition:
+    width 0.4s var(--ease-boing),
+    background-color 0.3s ease;
+}
+
+.sf-dot-on .sf-dot-i {
+  width: 32px;
+  background: var(--color-red);
+}
+
+.sf-dots-dark .sf-dot-i {
+  border-color: var(--color-cream);
+  background: transparent;
+}
+
+.sf-dots-dark .sf-dot-on .sf-dot-i {
+  background: var(--color-yolk);
+}
+
+/* ── Photos of one product ──────────────────────────────────────────────────
+   A small rail inside a product card, and on the home page inside a badge's
+   product rail as well. Pinned to its frame rather than sitting in it: a row
+   of slides is as wide as all of them, and would stretch the frame to match. */
+.sf-photos {
+  position: absolute;
+  inset: 0;
+}
+
+.sf-photos-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  /* Inside a shelf rail: the photo turns, the shelf stays. */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sf-photos-track::-webkit-scrollbar {
+  display: none;
+}
+
+.sf-photos-track[data-dragging] {
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.sf-photos-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.sf-photos-nav {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - 17px);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--color-ox);
+  border-radius: 999px;
+  background: var(--color-cream2);
+  color: var(--color-ox);
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.sf-photos-nav:hover {
+  background: var(--color-yolk);
+}
+
+.sf-photos-nav:focus-visible {
+  opacity: 1;
+}
+
+/* Where there is no mouse there is a thumb, and the photo is swiped. */
+@media (hover: hover) {
+  .sf-photos:hover .sf-photos-nav {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .sf-photos-nav:not(:focus-visible) {
+    pointer-events: none;
+  }
+}
+
+.sf-photos-dots {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 2px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* A small mark in a target big enough for a thumb, as on the rails. */
+.sf-photos-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  pointer-events: auto;
+}
+
+.sf-photos-dot>span {
+  width: 10px;
+  height: 10px;
+  border: 2.5px solid var(--color-ox);
+  border-radius: 999px;
+  background: var(--color-cream2);
+  transition:
+    width 0.3s var(--ease-boing),
+    background-color 0.3s ease;
+}
+
+.sf-photos-dot[aria-current="true"]>span {
+  width: 20px;
+  background: var(--color-red);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LOADING — photos on their way, pages on their way, uploads being re-drawn
+   ───────────────────────────────────────────────────────────────────────────
+   A photo (components/site/lazy-image.tsx) sits in a frame that shows a soft
+   shimmer, and on bigger photos a spinner, *behind* the picture. The server
+   cannot know whether a picture has arrived, so the first paint never hides
+   one: a loaded photo simply covers its loader. Once the page is running, a
+   picture that is still on its way is held invisible and fades in when it
+   lands; one already there just drops its loader.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .lazy-frame {
+    position: relative;
+    display: block;
+    isolation: isolate;
+  }
+
+  .lazy-frame>img {
+    position: relative;
+    z-index: 1;
+  }
+
+  .lazy-frame::before,
+  .lazy-frame::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* The shimmer: a band of light sweeping over a faint ink tint. */
+  .lazy-frame::before {
+    inset: 0;
+    border-radius: inherit;
+    background:
+      linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.6) 50%, transparent 70%) 0 0 / 220% 100%,
+      rgb(76 0 22 / 0.07);
+  }
+
+  html[dir="rtl"] .lazy-frame::before {
+    animation-direction: reverse;
+  }
+
+  /* The spinner, on frames big enough to carry one. */
+  .lazy-spin::after {
+    inset: 0;
+    margin: auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 3px solid rgb(76 0 22 / 0.16);
+    border-top-color: var(--color-red);
+  }
+
+  .lazy-frame:is([data-state="ssr"], [data-state="loading"])::before,
+  .lazy-spin:is([data-state="ssr"], [data-state="loading"])::after {
+    opacity: 1;
+  }
+
+  /* Only a loader that is showing moves. An animated background repaints the
+     frame every frame, and it used to keep doing so behind photos that had
+     long arrived (at opacity 0) — on a phone that was most of the page's
+     rendering time. It also waits for the page to settle, and stops off
+     screen (`data-anim`, components/site/motion-provider.tsx). */
+  .lazy-frame:is([data-state="ssr"], [data-state="loading"])::before {
+    animation: lazy-shimmer 1.3s linear infinite;
+  }
+
+  .lazy-spin:is([data-state="ssr"], [data-state="loading"])::after {
+    animation: spin 0.7s linear infinite;
+  }
+
+  html:not(.motion-ready) .lazy-frame::before,
+  html:not(.motion-ready) .lazy-spin::after,
+  .lazy-frame[data-anim="off"]::before,
+  .lazy-spin[data-anim="off"]::after {
+    animation-play-state: paused;
+  }
+
+  .lazy-frame[data-state="loading"]>img,
+  .lazy-frame[data-state="failed"]>img {
+    opacity: 0;
+  }
+
+  .lazy-frame[data-state="arrived"]>img {
+    animation: lazy-in 0.45s ease-out both;
+  }
+
+  /* A photo that could not be fetched: a quiet mark, not a broken-image icon. */
+  .lazy-failed {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(34px, 40%);
+    height: min(34px, 40%);
+    color: rgb(76 0 22 / 0.35);
+  }
+
+  /* With scripting off nothing would ever clear a loader, so there are none. */
+  @media (scripting: none) {
+
+    .lazy-frame::before,
+    .lazy-frame::after {
+      display: none;
+    }
+  }
+
+  @keyframes lazy-shimmer {
+    from {
+      background-position: 120% 0, 0 0;
+    }
+
+    to {
+      background-position: -120% 0, 0 0;
+    }
+  }
+
+  @keyframes lazy-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Between pages (app/[locale]/(site)/loading.tsx, and the console's). Held
+     back a moment, so a page that arrives at once never flashes a spinner. */
+  .page-loader {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    animation: lazy-in 0.25s ease-out 0.15s both;
+  }
+
+  .page-loader-ring {
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    border: 5px solid rgb(76 0 22 / 0.14);
+    border-top-color: var(--color-red);
+    animation: spin 0.7s linear infinite;
+  }
+
+  .page-loader-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--color-body);
+  }
+
+  /* An upload whose bytes are all there while the server re-draws it. */
+  .meter-busy>span {
+    width: 100%;
+    background-image: linear-gradient(-45deg,
+        rgb(255 255 255 / 0.4) 25%,
+        transparent 25% 50%,
+        rgb(255 255 255 / 0.4) 50% 75%,
+        transparent 75%);
+    background-size: 14px 14px;
+    animation: meter-busy 0.6s linear infinite;
+  }
+
+  @keyframes meter-busy {
+    to {
+      background-position: 14px 0;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTION SAFETY
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    /* Staggered entrances are held back by an inline animation-delay. Left
+       alone, a "reduced" motion setting would turn that stagger into a chain
+       of blank half-seconds, because the element is invisible until its
+       animation starts. */
+    animation-delay: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rider {
+    display: none;
+  }
+}
+/* A form field only bots fill in (a honeypot). Off-screen rather than
+   display:none, which some bots know to skip. */
+.hp-field {
+  position: absolute !important;
+  inset-inline-start: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Motion (components/site/motion-provider.tsx) ──────────────────────────
+   Reveals: a block below the fold waits set back, then rises into place when
+   it scrolls into view. power3.out. */
+[data-reveal].rv-wait {
+  opacity: 0;
+  transform: translate3d(0, 44px, 0);
+}
+
+[data-reveal].rv-show {
+  transition:
+    opacity 0.85s cubic-bezier(0.215, 0.61, 0.355, 1),
+    transform 0.85s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+[data-para] {
+  will-change: transform;
+}
+
+/* The intro curtain lifting off the page. power4.inOut. */
+.curtain-lift {
+  transform: translate3d(0, -102%, 0);
+  transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Endless decorations (DECORATIONS in components/site/motion-provider.tsx):
+   held until the page has loaded and gone quiet, and paused off screen. The
+   intro curtain is exempt: moving while the page loads is its whole job. */
+html:not(.motion-ready) :is(.marquee-track, .floaty, .floaty-slow, .rider, .animate-bob):not([data-intro] *),
+:is(.marquee-track, .floaty, .floaty-slow, .rider, .animate-bob, [class*="animate-[blink"])[data-anim="off"]:not([data-intro] *) {
+  animation-play-state: paused;
+}

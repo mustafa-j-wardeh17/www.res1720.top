@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SMASHFIRE">
+  <title>SMASHFIRE</title>
+  <circle cx="256" cy="256" r="256" fill="#F5E3CD"/>
+  <g stroke="#4C0016" stroke-width="21" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#EB1612" d="M262 92C274 148 306 180 328 208c20 26 28 52 26 80-4 38-36 62-74 64h-48c-38-2-70-26-74-64-3-30 8-56 26-76 6 38 30 60 54 62-24-42-16-118 24-182Z"/>
+    <rect x="132" y="320" width="248" height="66" rx="33" fill="#1B1B1B"/>
+  </g>
+</svg>

@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { setRequestLocale } from "next-intl/server";
+import { getMenu } from "@/lib/data/menu";
+import { getPageContent } from "@/lib/data/pages";
+import { pageMetadata } from "@/lib/seo";
+import { Kicker } from "@/components/site/primitives";
+import { MenuBrowser } from "@/components/site/menu/menu-browser";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return pageMetadata({ locale, path: "/menu", page: "menu" });
+}
+
+export default async function MenuPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  // From the home page's sections. Typed in by people too: only a slug passes.
+  const { badge } = await searchParams;
+  const onlyBadge =
+    typeof badge === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(badge)
+      ? badge
+      : "";
+
+  const [{ hero }, menu] = await Promise.all([
+    getPageContent("menu", locale),
+    getMenu(),
+  ]);
+
+  return (
+    <>
+      {/* Hero */}
+      {hero && (
+        <section className="sec-t">
+          <div className="shell text-center">
+            <Kicker tone="red">{hero.badge}</Kicker>
+            <h1 className="display ink-fluid-lg cast-9 mt-4 mb-2 text-[clamp(46px,8vw,124px)] leading-[0.85] text-red">
+              {hero.title}
+            </h1>
+            <p className="mx-auto max-w-[620px] text-[clamp(15px,1.4vw,19px)] font-semibold whitespace-pre-line text-ox empty:hidden">
+              {hero.subtitle}
+            </p>
+          </div>
+        </section>
+      )}
+
+      <MenuBrowser
+        // A new badge in the address starts the browser afresh.
+        key={onlyBadge}
+        menu={menu}
+        searchPlaceholder={hero?.searchPlaceholder}
+        badge={onlyBadge}
+      />
+    </>
+  );
+}

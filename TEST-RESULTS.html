@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SMASHFIRE — upgrade &amp; test results (18 Dec 2026)</title>
+<style>
+  :root { --ink:#2b0a12; --muted:#6b5a5e; --line:#e8dcd3; --bg:#fbf6f1; --card:#fff; --ok:#1f7a4d; --warn:#a15c00; --bad:#b3261e; --brand:#eb1612; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-top: 10px; border-top: 3px solid var(--brand); }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .tile b { display:block; font-size:24px; line-height:1.2; }
+  .tile span { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin: 8px 0 4px; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align: top; }
+  th { background:#f4ebe3; font-weight:650; }
+  tr:last-child td { border-bottom:0; }
+  td.n, th.n { text-align:right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color:var(--ok); font-weight:650; } .warn { color:var(--warn); font-weight:650; } .bad { color:var(--bad); font-weight:650; }
+  .note { background:#fff8e6; border:1px solid #f0dca8; border-radius:10px; padding:12px 14px; margin:12px 0; }
+  .good { background:#eaf6ef; border:1px solid #b9e0c9; border-radius:10px; padding:12px 14px; margin:12px 0; }
+  code { background:#f1e7df; padding:1px 5px; border-radius:5px; font-size: 13px; }
+  pre { background:#2b0a12; color:#fbe9e3; padding:12px 14px; border-radius:10px; overflow:auto; font-size:13px; line-height:1.5; }
+  ul { padding-left: 20px; } li { margin: 3px 0; }
+  .bar { height:10px; background:#f1e7df; border-radius:6px; overflow:hidden; min-width:120px; }
+  .bar i { display:block; height:100%; background:var(--ok); }
+  .bar i.w { background:var(--warn); } .bar i.b { background:var(--bad); }
+  small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>SMASHFIRE: upgrade and test results</h1>
+<p class="sub">www.res1720.top · Next.js 16.2 · tested 18 December 2026 on the production server (2 vCPU, 8 GB RAM, MySQL 8.4, PM2 single process behind nginx)</p>
+
+<div class="grid">
+  <div class="tile"><b class="ok">0 errors</b><span>at 50 simultaneous users, over 5 minutes of soak, and through a sudden spike to 400 users</span></div>
+  <div class="tile"><b>≈ 300–500</b><span>people browsing at the same moment, comfortably (≈ 25–30 page views per second)</span></div>
+  <div class="tile"><b>64 ms</b><span>median page response under normal load (p95 355 ms)</span></div>
+  <div class="tile"><b class="ok">100%</b><span>of flood traffic from one address cut off with HTTP 429 after its allowance, in ~2 ms each</span></div>
+  <div class="tile"><b>93–99</b><span>Lighthouse <b style="display:inline;font-size:inherit">desktop</b> performance (was 98–99)</span></div>
+  <div class="tile"><b class="warn">70–86</b><span>Lighthouse <b style="display:inline;font-size:inherit">mobile</b> performance (was 53–62). The 95 target is not reached yet: see §2</span></div>
+</div>
+
+<!-- ───────────────────────────────────────────────────────────────────── -->
+<h2>1. What was built and changed</h2>
+
+<h3>Email: contact form and newsletter</h3>
+<ul>
+  <li><b>Contact form now sends email.</b> Messages go to your inbox (<code>CONTACT_EMAIL</code>) with the visitor set as <i>Reply-To</i>, so you just press Reply. The visitor gets a short branded receipt that deliberately does <i>not</i> repeat their message, so the form can't be abused to send spam to strangers. If mail ever fails, the form offers WhatsApp as a fallback.</li>
+  <li><b>Professional SMTP setup</b> (<code>lib/mail.ts</code>): a pooled, rate-limited TLS connection (TLS 1.2+), plus branded HTML and plain-text emails in Arabic (RTL) and English. It currently uses your Gmail app password (<code>CONTACT_EMAIL</code> + <code>CONTACT_PASSWORD</code>, via smtp.gmail.com:465). The Gmail login was verified.</li>
+  <li><b>Switching to a real SMTP provider later needs no code changes.</b> Fill in either <code>SMTP_URL</code> or <code>SMTP_HOST</code>/<code>SMTP_PORT</code>/<code>SMTP_USER</code>/<code>SMTP_PASS</code> in <code>.env</code> and they take priority over the Gmail pair. All options are documented in <code>.env.example</code>.</li>
+  <li><b>Subscribers table</b> (<code>subscribers</code>, <code>mail_campaigns</code>; migration <code>20261218210000_mailing_list</code>, already applied):
+    <ul>
+      <li>Newsletter sign-ups are saved and sent a welcome email.</li>
+      <li>When a new product goes live, all active subscribers are emailed automatically, once per product.</li>
+      <li>A new admin page, <b>Dashboard → Subscribers</b>, lets you write <b>important announcements</b> in both languages. It also shows send history, search, pause/resume and delete. A new "subscribers" permission controls access.</li>
+      <li>Sending runs in batches of 50, resumes after a restart, and stops itself if the mail server keeps refusing.</li>
+    </ul></li>
+  <li><b>Unsubscribe:</b> every email has a signed (HMAC) unsubscribe link and the standard one-click <code>List-Unsubscribe</code> header (RFC 8058), which Gmail and Outlook show as an "Unsubscribe" button. There is also an unsubscribe confirmation page.</li>
+</ul>
+<div class="note"><b>Gmail limit:</b> a personal Gmail account can send to about <b>500 recipients per day</b>. While the newsletter is smaller than that, Gmail is fine. Beyond it, move to Brevo, Amazon SES, Postmark or Mailgun by filling in <code>SMTP_*</code>.</div>
+
+<h3>Rate limiting (throttling)</h3>
+<p>Two layers. The first is a site-wide guard in <code>proxy.ts</code>, per visitor IP, that answers <code>429 Too Many Requests</code> with <code>RateLimit-*</code> and <code>Retry-After</code> headers. The second is a set of tighter limits inside each sensitive action:</p>
+<table>
+<tr><th>What</th><th class="n">Allowance</th><th>Keyed by</th></tr>
+<tr><td>Page views</td><td class="n">240 / minute</td><td>IP</td></tr>
+<tr><td>Form posts / server actions (all)</td><td class="n">90 / minute</td><td>IP</td></tr>
+<tr><td>API routes · uploads · payment webhook</td><td class="n">180 · 40 · 600 / minute</td><td>IP</td></tr>
+<tr><td>Contact form</td><td class="n">5 / 15 min, 20 / day</td><td>IP</td></tr>
+<tr><td>Newsletter sign-up</td><td class="n">6 / 15 min per IP, 3 / hour per address</td><td>IP + email</td></tr>
+<tr><td>Unsubscribe</td><td class="n">20 / 15 min</td><td>IP</td></tr>
+<tr><td>Every admin create/update/delete (products, categories, badges, customers, orders, settings, staff, pages, account)</td><td class="n">60 / minute</td><td>staff account</td></tr>
+<tr><td>Announcements</td><td class="n">5 / hour</td><td>staff account</td></tr>
+<tr><td>Sign-in, password reset, checkout</td><td class="n">unchanged (existing database-backed limits)</td><td></td></tr>
+</table>
+<p><small>The IP comes from nginx's <code>X-Real-IP</code>, or else the <i>last</i> <code>X-Forwarded-For</code> entry. The first entry can be forged by the client, so it is never trusted.</small></p>
+
+<h3>XSS prevention and input validation (Zod)</h3>
+<ul>
+  <li>A shared <code>safeText</code> / <code>safeLine</code> rule (<code>lib/schemas/safe-text.ts</code>) normalizes Unicode. It strips control, zero-width and bidi-override characters, and rejects anything that looks like markup: <code>&lt;tag</code>, <code>javascript:</code>, <code>data:text/html</code>, and entity-encoded <code>&amp;#60;</code>. The user sees a friendly "no code or HTML" message in their language.</li>
+  <li>It is applied to the contact form, newsletter, checkout (name, address, notes), and every admin text field (products, categories, badges, staff, page texts, announcements).</li>
+  <li>The email rule was tightened to the address format mail servers actually accept, so <code>'a@b.com'</code> with quotes or CR/LF header injection is rejected. All 10 edge cases were tested.</li>
+  <li>Honeypot fields on public forms stop simple bots silently.</li>
+  <li>Everything inserted into an email is HTML-escaped, and links are checked against an allow-list.</li>
+  <li>These sit on top of the existing nonce-based Content-Security-Policy, <code>X-Frame-Options: DENY</code>, <code>nosniff</code> and HSTS. The <code>X-Powered-By</code> header has been removed.</li>
+</ul>
+
+<h3>Performance work</h3>
+<ul>
+  <li><b>Blocking time on mobile cut ~90%</b> (home TBT 1,360 ms → 140–190 ms; menu 1,190 ms → 350 ms):
+    <ul>
+      <li>Replaced the GSAP animation library with native IntersectionObserver reveals.</li>
+      <li>Replaced Swiper (used in every carousel and in every product card's photo slider) with native CSS scroll-snap rails. They look the same and keep arrows, dots, autoplay, RTL, keyboard support and mouse drag.</li>
+      <li>Removed about 33 KB of gzipped JavaScript plus GSAP, and uninstalled <code>swiper</code>, <code>gsap</code> and <code>@gsap/react</code>.</li>
+    </ul></li>
+  <li><b>Paint cost cut ~94%:</b> decorative infinite animations (loading shimmer, the rider, marquees, floating stickers) now pause while off-screen and until the page has loaded. The loading shimmer previously kept running on images that had already loaded.</li>
+  <li>The hero image is fetched at high priority. The intro curtain is shorter (~3.2 s) and runs on CSS only.</li>
+  <li><b>Server: a burst-proof data cache</b> (<code>lib/hot-cache.ts</code>):
+    <ul>
+      <li>Each piece of data is read by a single request while concurrent requests wait for it, and the result is kept in memory for a few seconds.</li>
+      <li>Admin saves clear it immediately.</li>
+      <li>This removed the database connection-pool exhaustion that made the site return HTTP 500 from ~40 requests/s (see §3).</li>
+    </ul></li>
+  <li>PM2 memory settings fixed. The app reaches ~0.9–1 GB RAM under load, but PM2 was set to restart it at 900 MB, which would have restarted it during busy periods. The limit is now 1.5 GB, with the V8 heap capped at 1.25 GB.</li>
+  <li><b>Accessibility and SEO:</b>
+    <ul>
+      <li>The brand red was adjusted from #f91814 to #eb1612. It looks practically the same, and white text on it now passes WCAG AA.</li>
+      <li>Heading order fixed on the menu and contact pages.</li>
+      <li><code>NEXT_PUBLIC_SITE_URL</code> was set. The canonical link and sitemap previously pointed to another domain, which caused the SEO score of 92.</li>
+    </ul></li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────────────── -->
+<h2>2. Lighthouse (PageSpeed) scores</h2>
+<p>Lighthouse 12 run locally on the server, using the same engine and settings as PageSpeed Insights: mobile = Moto G Power on slow 4G with 4× CPU slowdown, desktop = default. The PageSpeed Insights API had hit its daily quota, so it couldn't be used directly. "Before" is the live site, "After" is the new build.</p>
+<table>
+<tr><th>Page</th><th class="n">Mobile before → after</th><th class="n">Desktop before → after</th><th class="n">Accessibility</th><th class="n">Best practices</th><th class="n">SEO*</th></tr>
+<tr><td>/ar (home)</td><td class="n">≈ 60 → <b>78–85</b></td><td class="n">98 → <b class="ok">98</b></td><td class="n">96 → <b class="ok">100</b></td><td class="n"><b class="ok">100</b></td><td class="n">92 → 100*</td></tr>
+<tr><td>/en (home)</td><td class="n">62 → <b>78</b></td><td class="n">98 → <b class="ok">93–99</b></td><td class="n">96 → 96–100</td><td class="n"><b class="ok">100</b></td><td class="n">92 → 100*</td></tr>
+<tr><td>/en/menu</td><td class="n">53 → <b>70</b></td><td class="n">99 → <b class="ok">99</b></td><td class="n">95 → <b>98+</b></td><td class="n"><b class="ok">100</b></td><td class="n">92 → 100*</td></tr>
+<tr><td>/en/contact</td><td class="n">— → <b>86</b></td><td class="n">— → <b class="ok">99</b></td><td class="n">94 → <b>98+</b></td><td class="n"><b class="ok">100</b></td><td class="n">92 → 100*</td></tr>
+</table>
+<p><small>* The only SEO item that failed in testing was "canonical points to a different domain". That happened because the test server ran on <code>localhost</code> while the canonical correctly points to <code>https://www.res1720.top</code>. On the live domain it passes, which makes SEO 100. Mobile scores vary by ±5–7 between runs, which is normal for Lighthouse.</small></p>
+
+<div class="note">
+<p style="margin-top:0"><b>Honest status of the "95+ on mobile" goal: not reached yet.</b> Desktop is at 93–99 and accessibility, best practices and SEO are at 96–100, but mobile performance is at 70–86.</p>
+<p><b>Why:</b> in real loading, the hero image appears at <b>0.5–0.9 s</b>. Lighthouse's mobile simulation, however, charges every byte requested before that moment at slow-4G speed: about <b>230 KB of JavaScript</b> (React itself is 70 KB of that) and <b>~136 KB of fonts</b> (three font families, each with Arabic and Latin files). That puts the simulated LCP at 4–5 s, while the real one is under 1 s.</p>
+<p style="margin-bottom:0"><b>To reach 95 on mobile</b> would take a design-level change, not tuning:</p>
+<ul style="margin-bottom:0">
+  <li>Make the page mostly static. The per-request CSP nonce currently forces every page to be server-rendered on each view.</li>
+  <li>Cut the interactive client components on the home page: intro curtain, cursor ring, scroll progress, magnet buttons, and the cart provider on every page.</li>
+  <li>Load only one display font per language.</li>
+</ul>
+<p style="margin-bottom:0">I didn't make those changes without asking, because they change how the site looks and behaves.</p>
+</div>
+
+<!-- ───────────────────────────────────────────────────────────────────── -->
+<h2>3. Load, stress, spike, soak and flood tests</h2>
+<p>Tool: <b>k6 v0.57</b>. The tests ran against the new production build on the same server and database. Each simulated visitor:</p>
+<ul>
+  <li>opened real pages: home and menu most often, plus about, contact and FAQ, in both languages;</li>
+  <li>fetched a JavaScript file 30% of the time;</li>
+  <li>used its own IP address.</li>
+</ul>
+<p>The load generator ran on the same 2-CPU machine and competed with the site for CPU, so <b>real capacity is somewhat higher than measured</b>.</p>
+
+<table>
+<tr><th>Test</th><th>What it simulates</th><th class="n">Requests</th><th class="n">Errors</th><th class="n">Median</th><th class="n">p95</th><th>Result</th></tr>
+<tr><td><b>Smoke</b></td><td>1 visitor, 20 s</td><td class="n">25</td><td class="n ok">0%</td><td class="n">59 ms</td><td class="n">134 ms</td><td class="ok">Pass</td></tr>
+<tr><td><b>Load</b></td><td>ramp to 50 simultaneous visitors, hold 1.5 min (3 s between clicks)</td><td class="n">2,420</td><td class="n ok">0%</td><td class="n">64 ms</td><td class="n">355 ms</td><td class="ok">Pass</td></tr>
+<tr><td><b>Capacity (steps)</b></td><td>fixed rates of 15, 20, 25 and 30 page views/s, 40 s each</td><td class="n">5,157</td><td class="n ok">0%</td><td class="n">45 ms</td><td class="n">1.3 s</td><td class="ok">Pass</td></tr>
+<tr><td><b>Soak</b></td><td>40 visitors non-stop for 5 minutes</td><td class="n">4,998</td><td class="n ok">0%</td><td class="n">63 ms</td><td class="n">≈ 230 ms (steady)</td><td class="ok">Pass. Memory levels off at ~0.92 GB, no leak trend</td></tr>
+<tr><td><b>Spike</b></td><td>10 → <b>400 visitors in 5 seconds</b>, hold 40 s</td><td class="n">2,314</td><td class="n ok">0%</td><td class="n">7 s (during surge)</td><td class="n">29 s</td><td class="ok">Survived</td></tr>
+<tr><td><b>Stress</b> (before fix)</td><td>ramp 10 → 200 requests/s (≈ 6× capacity)</td><td class="n">5,930</td><td class="n bad">35%</td><td class="n">—</td><td class="n">—</td><td class="bad">Server errors (DB pool exhausted)</td></tr>
+<tr><td><b>Stress</b> (after fix)</td><td>same ramp</td><td class="n">6,454</td><td class="n warn">1.7%</td><td class="n">—</td><td class="n">—</td><td class="ok">0 server errors</td></tr>
+<tr><td><b>Flood / DoS</b></td><td>one IP firing 300 page requests/s for 20 s, then 50 fake form posts/s</td><td class="n">5,107</td><td class="n">—</td><td class="n">1.7 ms (429s)</td><td class="n">—</td><td class="ok">Blocked</td></tr>
+<tr><td><b>Security</b></td><td>reflected XSS payloads in URLs, security headers</td><td class="n">6</td><td class="n ok">0%</td><td class="n">47 ms</td><td class="n">64 ms</td><td class="ok">10/10 checks pass</td></tr>
+</table>
+<p><small>Notes on the table:</small></p>
+<ul>
+  <li><small><b>Spike:</b> the 400 visitors create about 5× more demand than one process can serve. Pages slowed down while the surge lasted, but not a single request failed, and response times dropped back to 37 ms seconds after it ended.</small></li>
+  <li><small><b>Stress:</b> every request was answered or queued. The 1.7% are requests that waited longer than 60 s in the queue at 5–7× overload.</small></li>
+  <li><small><b>Flood:</b> exactly 240 pages were served to the attacking address, as the per-minute allowance permits. The other <b>4,366 got HTTP 429</b>, and 404 of the 501 fake form posts were blocked. A normal visitor loading the site at the same time got a 200 in 87 ms.</small></li>
+  <li><small><b>Security:</b> no reflected payloads; CSP present, <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, no <code>X-Powered-By</code>.</small></li>
+</ul>
+
+<h3>Stress test, step by step (after the fix)</h3>
+<table>
+<tr><th>Offered load</th><th class="n">Served req/s</th><th class="n">Median</th><th class="n">p95</th><th>Response time</th></tr>
+<tr><td>≈ 20 req/s</td><td class="n">22.9</td><td class="n">36 ms</td><td class="n">116 ms</td><td><div class="bar"><i style="width:4%"></i></div></td></tr>
+<tr><td>≈ 25–30 req/s</td><td class="n">25–31</td><td class="n">37–60 ms</td><td class="n">95–330 ms</td><td><div class="bar"><i style="width:10%"></i></div></td></tr>
+<tr><td>≈ 40 req/s</td><td class="n">35</td><td class="n">5.1 s</td><td class="n">8 s</td><td><div class="bar"><i class="w" style="width:45%"></i></div></td></tr>
+<tr><td>≈ 80–200 req/s</td><td class="n">40–50 (ceiling)</td><td class="n">10–15 s</td><td class="n">20–60 s</td><td><div class="bar"><i class="b" style="width:100%"></i></div></td></tr>
+</table>
+
+<h3>The bug the stress test found, and the fix</h3>
+<p>Before the fix, at ~40 requests/s the site began returning <b>HTTP 500</b>, and 35% of requests failed. The server log showed the cause: <code>P2039 … pool connections: active=10 idle=0 limit=10</code>.</p>
+<ul>
+  <li>Every page view read the discount settings straight from the database.</li>
+  <li>Whenever a cached item (menu, page texts, shop info) expired, every request in flight queried the database for it at the same time.</li>
+</ul>
+<p>The new in-memory single-flight cache and the cached discount read brought <b>database errors to zero</b> under the same overload.</p>
+
+<!-- ───────────────────────────────────────────────────────────────────── -->
+<h2>4. How many users can the site handle?</h2>
+<div class="good">
+<ul style="margin:0">
+  <li><b>Sustained:</b> about <b>25–30 page views per second</b> with a median response under 100 ms and no errors. That is roughly <b>1,500–1,800 page views per minute</b>, or about <b>90,000–100,000 per hour</b>.</li>
+  <li><b>People on the site at the same moment:</b> a real visitor reads for 15–30 s between clicks, so that rate supports <b>about 300–500 people browsing at the same time</b>. Static files are cached by browsers, so returning visitors cost less.</li>
+  <li><b>Daily:</b> this is far above what a single restaurant normally gets. Tens of thousands of visitors a day is within capacity.</li>
+  <li><b>Bursts</b> (an Instagram post or a promotion): <b>400 people arriving within the same 5 seconds</b> were absorbed with zero errors. They waited a few seconds during the surge, then everything returned to normal.</li>
+  <li><b>Attacks:</b> a single address flooding the site is cut off after 240 pages/minute and costs ~2 ms per blocked request, so it can't take the site down for others. A large distributed attack (DDoS from thousands of IPs) needs network-level protection such as Cloudflare in front of nginx. No application can absorb that alone.</li>
+</ul>
+</div>
+
+<h3>How to go further when you need to</h3>
+<ul>
+  <li><b>Double the capacity on this server:</b> run PM2 in cluster mode with 2 instances, one per CPU. This first needs the rate limiter and the email sender moved to a shared store such as Redis or a database lock; otherwise two processes would each allow the full limit and could send a campaign twice. Today the app is correctly configured as a single process.</li>
+  <li><b>10× or more:</b> remove the per-request CSP nonce, which lets Next.js serve pages from its static cache, and put a CDN or Cloudflare in front.</li>
+  <li>Add a 3rd and 4th CPU to the VPS: throughput grows almost linearly with cluster mode.</li>
+</ul>
+
+<!-- ───────────────────────────────────────────────────────────────────── -->
+<h2>5. Functional checks performed</h2>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Gmail SMTP login with the app password</td><td class="ok">OK</td></tr>
+<tr><td>Contact form in a real browser → email to the inbox + receipt to the sender</td><td class="ok">Sent ("MESSAGE SENT", no SMTP errors)</td></tr>
+<tr><td>Contact form with <code>&lt;script&gt;</code> in the name</td><td class="ok">Rejected with the "no HTML" message; nothing sent</td></tr>
+<tr><td>Newsletter sign-up → row in <code>subscribers</code> + welcome email</td><td class="ok">OK (test row deleted afterwards)</td></tr>
+<tr><td>Unsubscribe: forged token / link / one-click POST</td><td class="ok">404 / redirect to confirmation page / 200 and status "unsubscribed"</td></tr>
+<tr><td>Database migrations (<code>mailing_list</code>, <code>contact_form_copy</code>)</td><td class="ok">Applied to production. The contact button now reads "SEND MESSAGE" and the intro text mentions email instead of WhatsApp.</td></tr>
+<tr><td>Carousels and product photo sliders in Arabic (RTL) and English, phone and desktop</td><td class="ok">Same layout as before (screenshots compared); first card aligned with the page column</td></tr>
+<tr><td>TypeScript (<code>tsc --noEmit</code>) and ESLint on all source</td><td class="ok">0 errors</td></tr>
+</table>
+
+<!-- ───────────────────────────────────────────────────────────────────── -->
+<h2>6. Deploying and maintaining</h2>
+<pre># build and reload without downtime
+npm run build
+pm2 reload ecosystem.config.cjs --update-env
+pm2 save
+
+# database changes (already applied on this server)
+npx prisma migrate deploy</pre>
+<p>To switch email to another SMTP provider, set in <code>.env</code> (then reload):</p>
+<pre>SMTP_HOST="smtp-relay.brevo.com"   # example
+SMTP_PORT="587"
+SMTP_USER="…"
+SMTP_PASS="…"
+MAIL_FROM="SMASHFIRE &lt;hello@res1720.top&gt;"   # a domain verified with the provider (SPF/DKIM)
+CONTACT_INBOX="you@example.com"               # optional: where contact messages arrive</pre>
+<p><small>The testing tools (k6, Lighthouse, headless Chrome, test scripts and the temporary test build) were used from a temporary folder outside the project and removed afterwards. Nothing related to testing was added to <code>package.json</code>.</small></p>
+
+</main>
+</body>
+</html>

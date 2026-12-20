@@ -1,0 +1,246 @@
+Now i need you to create a pages settings tables for pages to make everything inside the website is dynamic
+# important hint: apply every design as a professional way that suit in a very strong way with our design pattern to make the dashboard and the designs well and professional 
+# important hint: every text data must be localized for arabic and english so do it will in database
+# important hint: every section must have a boolean hidden & visible boolean value to show or hide in frontend so you must apply it well and professional in frontend 
+# important hint: apply the seed of data from the same pages to be inside the database in a very professional way to be inside the database for the pages static settings data and content so you must apply it well and professional 
+# important hint: apply the get routes well to frontend pages in a very professional way
+# important hint: apply just a design of pages settings inside the dashboard just apply the design don't apply the functionallity of post delete ... because i will later create the authentication and dashboard admin and user that set by admin depends on every user allows permissions that will take it from admin when admin create the users so just create the pages settings well and for every so we just need a customization page in dashboard just single customization page in dashboard and this page will have the tabs in top and every tab belongs to page like home tab about tab etc ... the sections for every tab we must have a section and the first section will be visible as default and the other section will be collapse so we must apply open/collapse way to make the pages inside the front end professional and easy to read an modify behind the up/down icon show this boolean Show in page with checkbox 
+
+
+-----------------------
+Home Page
+-----------------------
+for example in home page we have a
+1- Hero section that will have these attributes
+    a. hero image
+    b. eyebrow text (name it in db well)
+    c. poster s1
+    d. poster s2
+    e. hero title t1
+    f. hero title t2
+    g. hero word
+    h. hero sub
+    i. hero first link that will have 
+        - title
+        - destination from website pages 
+    j.  hero second link that will have 
+        - title
+        - destination from website pages 
+    h. hero sub2
+2- Marquee section that will have 
+    a. text items
+3- Loyalty offer section that will have 
+    a. title
+    b. offer line
+    c. offer sub
+    d. link that will have 
+        - title
+        - destination from website pages 
+4- Best Sellers that will have 
+    a. best seller badge 
+    b. best seller title
+    c. best seller sub
+    d. best seller link 
+        - title
+        - destination from website pages 
+5- The same of the craft section in about page 
+6- Coverage Section that will have
+    a. coverage badge
+    b. coverage title
+    c. coverage sub
+    d. coverage destinations as array of
+        - text
+7- Gallery Rail Section that will have
+    a. gallery badge
+    b. gallery title
+    c. gallery items as array of
+        - image
+        - title
+8- Reviews Section that will have
+    a. reviews badge
+    b. reviews title
+    c. reviews items as array of
+        - review value
+        - review comment
+        - review owner
+9- Newsletter Section that will have
+    a. news title 
+    b. news subtitle
+    c. news email input placeholder
+    d. news submit button text
+
+
+-----------------------
+Menu Page
+-----------------------
+for example in menu page we have a
+1- Menu page will have 
+    a. menu page badge
+    b. menu page title
+    c. menu page sub
+    d. search input placeholder
+-----------------------
+About Page
+-----------------------
+for example in about page we have a
+1- Lede Section that will have 
+    a. About Lede badge
+    b. About Lede title
+    c. About Lede sub
+2- The story Section that will have 
+    a. story image
+    b. since year number
+    c. story title
+    c. story details
+3- Numbers Section that will have 
+    a. number items as array of 
+        - number
+        - title
+4- Craft Section that will have 
+    a. cragt badge
+    b. craft title 
+    c. craft steps that will be as array of
+        - title
+        - description
+    d. must have show in home page as boolean value 
+5- The Faces Section that will have 
+    a. title
+    b. subtitle
+    c. faces items as array of 
+        - image
+        - name
+        - position
+        - description
+6- Where to find us Section that will have 
+    a. location items as array of
+        - city 
+        - exact location
+        - work time as
+            . day start of week
+            . day end of week
+            . hour start per day
+            . hour end per day
+7- Press Section that will have
+    a. press title
+    b. press items as array of
+        - text
+
+-----------------------
+Contact Page
+-----------------------
+for example in contact page we have a
+1- Lede Section that will have 
+    a. Contact Lede badge
+    b. Contact Lede title
+    c. Contact Lede sub
+2- Channels Section that will have 
+    a. choose channel text
+    b. channels items as array of 
+        - icon 
+        - title
+        - subtitle
+        - link as 
+            . link title link location
+3- Form section that will have 
+    a. form title
+    b. form subtitle
+    c. form name placeholder
+    c. form email placeholder
+    c. form message placeholder
+    c. form button icon 
+    c. form button text 
+4- No need for opening times i need to add in frontend the Where to find us Section from the about page so no need to add the details in db again 
+5- response time Section that will have
+    a. array of items as
+        - text
+6- Follow us section that will have
+    a. link items as array offer
+        - title
+        - link
+-----------------------
+Faq Page
+-----------------------
+for example in fac page we have a
+1- Hero Section that will have 
+    a. Contact badge
+    b. Contact title
+    c. Contact sub
+2- Faqs section that will have
+    a. faqs items as array of
+        - title
+        - description
+3- Faqs cta section that will have
+    a. cta title
+    b. cta subtitle
+    c. cta first link as
+        - text 
+        - link
+    d. cta second link as
+        - text 
+        - link
+-----------------------
+Terms Page
+-----------------------
+for example in terms page we have a
+1- Hero Section that will have 
+    a. Terms badge
+    b. Terms title
+    c. Terms lates update
+2- Terms section 
+    a. Terms items as array of 
+        - title 
+        - description
+-----------------------
+Privacy Page
+-----------------------
+for example in terms page we have a
+1- Hero Section that will have 
+    a. Privacy badge
+    b. Privacy title
+    c. Privacy lates update
+2- Privacy section 
+    a. Privacy items as array of 
+        - title 
+        - description
+
+
+
+Now i want to setup the authentication system to apply it well and professionally to auth pages and to make dynamic access to dashboard pages so the owner name is admin and password in local i will make it to be password, and i need to apply an optional 2fa  using TOTP so you must setup it inside setting 2fa tab and for authentication i need to make a users that work inside this project so the admin create the users and admin give each one premissions depends on it's work so can give him read permissions just for products or read write for products or read write delete edit for products so for every functionallity there is read write delete edit permissions like categories, products, customizations, orders etc ...so setup the permissions well to to make my employees works well depends on it's work ... and setup the settings page for the admin will ...
+
+
+
+I want you to apply the orders and customers in a very professional way to my db and inside dashbaord and apply these things to project pages 
+#hint: no accounts for customers 
+#hint: apply more ideas that i will gave ou below to make the work very professional and impressive
+Now for orders and for customers i need the customer to save it's details using localstorage and i will know the user with it's phone so you must apply a mobile phone regex for israel and for palestine so the user will enter the phone number without +972 or +970 or if he enter the phone number like this the system will change it to 05......... the phone number so the customer  in db and dashboard will be save after the first payment and the system will save it's information and it's payment to give the customers in future a discounts depends on it's phone number so if a customer in a cart and need to checkout he must add the address or select from current address he save so the user can add multiple addresses so he can add the current address using gps but i think in palestine not 100% correct so you will choose the best way for it so in dashboard you will save the customer each order when i open the customer page i will see all orders inside the customer page to see all orders for the customer depends on it's phone number because the phone number is a unique in db and save so if i checkout i will have 2 choices 
+- cash on delivery
+- visa pay using lahza payment 
+    so this is the lahza credintials that i saved in .env 
+        # ----------------------
+        # Lahza Payment Gateway
+        # ----------------------
+        LAHZA_PRIVATE_KEY="sk_test_BocpKRn0jqOAL11K9RNae1sAleOXvzyM8"
+        LAHZA_PUBLIC_KEY="pk_test_Oi9ZTwIjfoxBCwPGpX95DENQzTbHfdAJN"
+
+and we have on payment safari or delivery prefer time to delivery customer details 
+name 
+phone number 
+notes
+
+detailed location
+delivery area and this will be added in settings by admin with add a delivery area cost per area
+
+and i need the admin to be set in settings the delivery cost as free if order more than (value that selected by admin for example 200 shekel)
+or can the admin make it free for a date from date to date
+
+and the admin can apply a discount to orders from date to date 
+
+or admin can select products who need to apply discount on them 
+
+so make the admin apply all discount ways from the settings in very professional way and make it very professional and make it disabled as default
+
+make the pay by visa optional and set it to true in settings from the admin so just the admin can access to these settings and can add LAHZA_PRIVATE_KEY and LAHZA_PUBLIC_KEY so apply it well and professional to make the visa pay or cash on delivery are found so both things can be here but the admin can disable visa lahza payment if he not work with lahza or not already set him account well with lahza
+
+=========================
+
+I want you to fix the scroll bar style problem it hit the design and go outside the design of div so i think we need to create a parent div and add overflow hidden to prevent the scroll bar style out of design so we can find the problem inside the discount tab inside the settings page in dashboard and i need to make al show just 10 products with next previous buttons to prevent show a lot of products if i have 100 products or more and you can make a filters here to make it easy like category badge and search filter in a very professional way (#hint in this page the page itself is too big in height and the sidebar is not fixed will i think because the products div that we have a problem with scroll bar on it) and we can find it too in settings page in tabs bar we must create a parent div with overflow hidden then apply the design as a child to prevent hit the design and check if the problem is fount on our project to fix it well 

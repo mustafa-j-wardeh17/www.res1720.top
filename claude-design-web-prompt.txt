@@ -1,0 +1,102 @@
+
+ Depends on the denerated design from claude design in this folder
+  @claude-generated-website-design\ i need you to apply everything and all pages in this design
+  to apply it here in my next js project so first copy the images to public then start
+  generated the pages and every design to my system to make the next js design and pages
+  1000000% like the same designs that generated in claude design in
+  @claude-generated-website-design\ so i need also to apply the csp well in the system and i
+  need you to apply zod validation to forms and apply the localization in a very professional
+  way to make the website well and to apply every thing in a very professional way so you must
+  apply the design and well so we have @claude-generated-website-design/SmashFire.dc.html and
+  @"claude-generated-website-design/SmashFire Admin.dc.html" we need to apply them in our
+  design in a very professional way with all animation and for everything on it that generated
+  from claude design but i need to apply them here in next js project to make the design very
+  very strong and professional and don't apply any backend to this project just apply the
+  frontend to make me well connect the backend then after i finished the backend version to
+  make me just connect it well later so right now i just worked on frontend so complete it well
+  and professional to make me have 1000000% the same design that i applied in claude design
+  but here in my next js so you have access to download any packages or edit any thing and i
+  need you to check and apply the csp well using header and proxy and for styles dont apply
+  styles using style attribute i need you to use the tailwind css or use create the classes  in
+  @app/globals.css to make the csp in high level and apply the zod validation for forms well
+  and professional so start work well and professional so you can apply any professional skills you want to achive a very perfect design if there is enhancement in the design if needed and if you see anything wrong on it but i need the design to be perfect in a very well container for all pages and make all section in customer pages to have the same container to make the design very impressive and make any customer to be impressive after see the deign 
+
+  so if you need a skills you can use any of these skills
+  Top 10 Claude Frontend Design Skills & MCP Servers
+The essential toolkit for building world-class UI with Claude Code · 2026
+#
+SKILL NAME
+DIRECT LINK
+01
+frontend-design
+https://github.com/anthropics/skills
+02
+ui-ux-pro-max
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+03
+design-taste-frontend
+https://github.com/Leonxlnx/taste-skill
+04
+shadcn-ui-mcp-server
+https://github.com/Jpisnice/shadcn-ui-mcp-server
+05
+21st.dev Magic MCP
+https://github.com/21st-dev/magic-mcp
+06
+vercel-react-best-practices
+https://github.com/vercel-labs/agent-skills
+07
+gsap-master
+https://github.com/greensock/gsap-skills
+08
+motion-framer
+https://github.com/freshtechbro/claudedesignskills
+09
+convex-create-component
+https://github.com/get-convex/agent-skills
+10
+vercel-react-native-skills
+https://github.com/vercel-labs/agent-skills
+
+
+
+I want you to redesign the hero section in @app/[locale]/(site)/page.tsx and take care about arabic locale in font because there is too large space between the words so you must make the arabic font here is professional too like the english to be impressive in both languages so you must apply the design to be like this prompt Create a professional, fully responsive HERO SECTION for a burger restaurant landing page. Build it with clean, semantic HTML5, modern CSS3 (Flexbox/Grid), and vanilla JavaScript for any interactivity. Follow these exact specifications:
+
+BRAND & VISUAL STYLE
+- Playful, bold, high-energy fast-food brand aesthetic (retro-modern comic style).
+- Background: warm cream/beige tone (#F3E3D3 or similar) that makes the burger image and red/orange accents pop.
+- Primary accent color: bold red (#E8442C or similar) for large display text.
+- Secondary accent color: mustard/orange (#F2A93B) for highlight badges and secondary text.
+- Typography: use a chunky, rounded, bold display font (e.g., "Baloo 2", "Fredoka", or "Bungee") for headlines, and a clean sans-serif (e.g., "Inter" or "Poppins") for body copy and buttons.
+
+LAYOUT STRUCTURE
+1. Sticky/fixed top navigation bar with logo on the left, a rounded pill-shaped "Menu/Order" button, and a hamburger menu icon on the right (for mobile).
+2. Full-width hero container (min-height: 100vh on desktop, auto height with adequate padding on mobile).
+3. Large, oversized headline text (e.g., "THE BURGER") centered or split behind/around the hero image, using massive font sizes (clamp() for fluid scaling between mobile and desktop).
+4. A centered hero product image (I will supply my own burger PNG with transparent background) layered ON TOP of the headline text using absolute/relative positioning and z-index, so the burger visually overlaps the bold typography.
+5. Two small rotated "sticker" style badges (e.g., "SMASHED FRESH" and "BOLD FLAVOR") positioned near the top corners of the headline, each with a slight rotation transform (-8deg / +8deg), a contrasting pill background, and a subtle drop shadow.
+6. A secondary brand word or tagline (e.g., "CRAV") rendered in bubble/rounded font, orange color, positioned overlapping the bottom of the burger image.
+7. Two short descriptive text blocks positioned at the bottom-left and bottom-right of the hero (below the image), each 1-2 sentences, in a clean readable sans-serif font with generous line-height.
+8. A prominent centered call-to-action button (e.g., "ORDER NOW") — pill-shaped, bold red background, white bold text, hover state that scales up slightly (transform: scale(1.05)) and darkens the background, with smooth transition (0.3s ease).
+9. Small "Est. [year] — [location]" tag positioned above the main headline as a subtle eyebrow text.
+
+RESPONSIVENESS REQUIREMENTS
+- Use a mobile-first approach with breakpoints at 480px, 768px, 1024px, and 1440px.
+- On mobile: stack elements vertically, reduce headline font size using clamp(), shrink the burger image proportionally, and stack the two description text blocks vertically below the image instead of side-by-side.
+- Ensure the burger image never overflows its container and scales fluidly using max-width: 100% and height: auto.
+- Navigation should collapse into a hamburger menu below 768px with a slide-in or dropdown mobile menu.
+- Test and ensure no horizontal scrolling occurs at any breakpoint.
+- Use CSS clamp(), rem units, and flexible grid/flex layouts instead of fixed pixel values wherever possible.
+
+INTERACTIVITY & POLISH
+- Add subtle entrance animations (fade-in + slight upward slide) for the headline, image, and CTA button on page load using CSS keyframes or Intersection Observer.
+- Add a gentle floating/bobbing animation (translateY loop) on the hero burger image for visual life.
+- Ensure smooth hover transitions on all interactive elements (buttons, nav links).
+- Optimize the image with proper alt text (e.g., alt="CRAV signature smashed burger") for accessibility and SEO.
+- Ensure color contrast passes WCAG AA standards for text readability.
+
+DELIVERABLE
+- Provide clean, well-commented HTML, CSS, and JS code (or integrate into my existing project structure if one is detected in the workspace).
+- Use a placeholder image path (e.g., "assets/hero-burger.png") where I will drop in my saved burger image.
+- Keep the code modular and easy to restyle (use CSS custom properties/variables for colors and fonts at the top of the stylesheet). and for image this is the hero image i need to apply on
+  my design @public/burgerH.webp
