@@ -1838,40 +1838,6 @@ html.lenis body {
     translate: 0 0;
   }
 
-  /* "It is right here" — the arrow at the screen edge where the browser keeps
-     its Share or menu button. It waits for the sheet to land before showing,
-     then nudges toward that edge: down for a bottom toolbar, up for a top one
-     (`--nudge` flips the sign). Reduced motion keeps the arrow and drops the
-     bounce via the MOTION SAFETY block. */
-  .a2hs-hint {
-    opacity: 0;
-    transition: opacity 0.35s ease 0.6s;
-  }
-
-  .a2hs-open .a2hs-hint {
-    opacity: 1;
-  }
-
-  .a2hs-hint-arrow {
-    --nudge: 7px;
-    animation: a2hs-nudge 1.15s var(--ease-smash) infinite;
-  }
-
-  .a2hs-hint-up .a2hs-hint-arrow {
-    --nudge: -7px;
-    rotate: 180deg;
-  }
-
-  @keyframes a2hs-nudge {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    45% {
-      translate: 0 var(--nudge);
-    }
-  }
-
   /* The finished state swaps in place of the steps. */
   .a2hs-done-badge {
     animation: pop 0.5s var(--ease-smash) both;

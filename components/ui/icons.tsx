@@ -326,13 +326,25 @@ export function AddSquareIcon({ className = "size-[20px]", ...rest }: IconProps)
   );
 }
 
-/** A horizontal "•••" — Safari 26's page menu, and most in-app browsers'. */
+/** A horizontal "•••" — most in-app browsers' menu. */
 export function MoreDotsIcon({ className = "size-[20px]", ...rest }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...rest}>
       <circle cx="5" cy="12" r="2.1" />
       <circle cx="12" cy="12" r="2.1" />
       <circle cx="19" cy="12" r="2.1" />
+    </svg>
+  );
+}
+
+/**
+ * Three lines, the last one short — Safari 26's page-menu button in the
+ * address bar on iPhone.
+ */
+export function LinesIcon({ className = "size-[20px]", ...rest }: IconProps) {
+  return (
+    <svg {...stroked} strokeWidth={2.4} className={className} {...rest}>
+      <path d="M4 6.5h16M4 12h16M4 17.5h9" />
     </svg>
   );
 }
@@ -364,23 +376,6 @@ export function LinkIcon({ className = "size-[18px]", ...rest }: IconProps) {
     <svg {...stroked} strokeWidth={2.4} className={className} {...rest}>
       <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6" />
       <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
-    </svg>
-  );
-}
-
-/** A chunky arrow pointing down, for the "it is right here" cue. */
-export function PointerArrowIcon({ className = "size-[30px]", ...rest }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      stroke="var(--color-ox)"
-      strokeWidth={1.8}
-      strokeLinejoin="round"
-      className={className}
-      {...rest}
-    >
-      <path d="M9 2.5h6v9.5h4.5L12 21.5 4.5 12H9z" />
     </svg>
   );
 }

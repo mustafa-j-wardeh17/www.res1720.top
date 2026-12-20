@@ -51,7 +51,7 @@ export default async function SiteLayout({
       <MotionProvider>
         <MenuProvider products={menu.products} sale={sale}>
           <div className="relative min-h-screen w-full overflow-x-clip bg-cream">
-            {(pwaLaunch || !introSeen) && <IntroCurtain />}
+            {(!introSeen) && <IntroCurtain />}
 
             <CursorRing />
             <ScrollProgress />

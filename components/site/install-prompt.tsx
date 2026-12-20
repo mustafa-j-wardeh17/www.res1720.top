@@ -18,9 +18,9 @@ import {
   CheckIcon,
   ExternalIcon,
   KebabIcon,
+  LinesIcon,
   LinkIcon,
   MoreDotsIcon,
-  PointerArrowIcon,
   ShareIosIcon,
 } from "@/components/ui/icons";
 import { useScrollLock } from "./motion-provider";
@@ -41,8 +41,7 @@ import { useScrollLock } from "./motion-provider";
  * Everywhere else the browser keeps "Add to Home Screen" in its own menu, out
  * of reach of the page: Apple has no install API on iOS, in any browser, and
  * Firefox on Android has none either. There the sheet is a guide written for
- * the browser in hand: its own words, its own steps, and an arrow at the edge
- * of the screen where its button actually is.
+ * the browser in hand: its own words, its own steps, its own icons.
  *
  * Inside a social app (Instagram, Facebook, TikTok…) nothing can install at
  * all, so the sheet's only job is to get the visitor into a real browser.
@@ -219,12 +218,6 @@ interface Device {
   ipad: boolean;
   /** Safari's major version (26, 18…), 0 when unknown. */
   safariMajor: number;
-  /**
-   * Whether the phone's own interface is right-to-left. That decides which
-   * side the browser's buttons are on. It can differ from the page's locale:
-   * an Arabic page can be open on an English iPhone.
-   */
-  uiRtl: boolean;
 }
 
 /** Order matters: Messenger's agent also carries Facebook's tokens. */
@@ -238,8 +231,6 @@ const IN_APP: ReadonlyArray<readonly [RegExp, HostApp]> = [
   [/LinkedInApp/i, "linkedin"],
   [/\bGSA\//, "google"],
 ];
-
-const RTL_LANG = /^(ar|fa|he|iw|ur|ps|ckb|yi|dv|sd|ug)\b/i;
 
 function detectDevice(): Device | null {
   const nav = window.navigator;
@@ -258,7 +249,6 @@ function detectDevice(): Device | null {
     browser: "other" as Browser,
     ipad,
     safariMajor: 0,
-    uiRtl: RTL_LANG.test(nav.languages?.[0] ?? nav.language ?? ""),
   };
 
   // A web view with no browser around it. On iOS that means a WKWebView, which
@@ -307,38 +297,6 @@ function isStandalone(): boolean {
     window.matchMedia("(display-mode: standalone)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
-}
-
-/* ── Where the browser's button is ───────────────────────────────────────── */
-
-type Side = "left" | "right" | "center";
-type Hint = { edge: "top" | "bottom"; side: Side };
-
-/**
- * The edge of the screen that holds the button step one names, or null where
- * it varies too much to point at with confidence. A wrong arrow is worse than
- * none.
- */
-function hintFor(device: Device): Hint | null {
-  const end: Side = device.uiRtl ? "left" : "right";
-
-  if (device.guide === "safari") {
-    // iPad Safari keeps Share in the top toolbar.
-    if (device.ipad) return { edge: "top", side: end };
-    // iPhone Safari 26's compact bar hides Share behind "•••" at its far end.
-    // Earlier versions have Share in the middle of the bottom toolbar.
-    return {
-      edge: "bottom",
-      side: device.safariMajor >= 26 ? end : "center",
-    };
-  }
-
-  // Chrome on iOS puts Share at the end of its address bar, which is at the top.
-  if (device.guide === "ios-browser" && device.browser === "chrome") {
-    return { edge: "top", side: end };
-  }
-
-  return null;
 }
 
 /* ── Waiting for the intro ───────────────────────────────────────────────── */
@@ -419,10 +377,13 @@ function stepsFor(
 
   switch (d.guide) {
     case "safari": {
+      // iPad Safari keeps Share in its top toolbar. iPhone Safari 26 moved it
+      // into the page menu, the lines button in the address bar. Earlier
+      // versions have it in the bottom toolbar.
       const first: Step = d.ipad
         ? { Icon: ShareIosIcon, text: rich("stepShareTop") }
         : d.safariMajor >= 26
-          ? { Icon: MoreDotsIcon, text: rich("stepSafariMore") }
+          ? { Icon: LinesIcon, text: rich("stepSafariMore") }
           : { Icon: ShareIosIcon, text: rich("stepShareBottom") };
       return [first, add, confirm];
     }
@@ -477,6 +438,15 @@ const chip = (chunks: ReactNode) => (
     {chunks}
   </b>
 );
+
+/** Safari's page-menu button, drawn inline in its chip. */
+const linesChip = () =>
+  chip(
+    <LinesIcon
+      aria-hidden
+      className="inline-block size-[15px] align-[-3px]"
+    />,
+  );
 
 export function InstallPrompt() {
   const t = useTranslations("a2hs");
@@ -684,10 +654,8 @@ export function InstallPrompt() {
 
   const browserName = t(`browser.${device.browser}`);
   const appName = t(`app.${device.app}`);
-  const hint = stage === "offer" ? hintFor(device) : null;
-
   const steps = stepsFor(device, (key, values) =>
-    t.rich(key, { b: chip, browser: browserName, ...values }),
+    t.rich(key, { b: chip, lines: linesChip, browser: browserName, ...values }),
   );
 
   const sub =
@@ -717,10 +685,6 @@ export function InstallPrompt() {
         aria-label={tc("close")}
         className="a2hs-scrim absolute inset-0 w-full cursor-default bg-ink/60 backdrop-blur-[3px]"
       />
-
-      {hint?.edge === "top" && (
-        <HintCue edge="top" side={hint.side} label={t("hint")} />
-      )}
 
       <div className="a2hs-sheet absolute inset-x-0 bottom-0 mx-auto max-w-[520px] rounded-t-[30px] border-x-[6px] border-t-[6px] border-ox bg-cream2 px-5 pt-3 pb-[calc(22px+env(safe-area-inset-bottom,0px))] shadow-[0_-14px_40px_rgb(0_0_0_/_0.32)]">
         <span
@@ -854,10 +818,6 @@ export function InstallPrompt() {
             )}
           </>
         )}
-
-        {hint?.edge === "bottom" && (
-          <HintCue edge="bottom" side={hint.side} label={t("hint")} />
-        )}
       </div>
     </div>
   );
@@ -872,62 +832,5 @@ function LaterButton({ onClick, label }: { onClick: () => void; label: string })
     >
       {label}
     </button>
-  );
-}
-
-/**
- * The bouncing "it is here" arrow. At the top it floats over the scrim under
- * the browser's top toolbar. At the bottom it sits at the foot of the sheet,
- * just above the bottom toolbar. Decorative: the step text already says where
- * the button is, so assistive tech skips it.
- */
-function HintCue({
-  edge,
-  side,
-  label,
-}: {
-  edge: "top" | "bottom";
-  side: Side;
-  label: string;
-}) {
-  const pill = (
-    <span className="rounded-full border-[3px] border-ox bg-yolk px-2.5 pt-1 pb-0.5 text-[11px] leading-none font-extrabold tracking-[0.08em] text-ox sh-4">
-      {label}
-    </span>
-  );
-  const arrow = (
-    <PointerArrowIcon className="a2hs-hint-arrow size-[34px] text-yolk drop-shadow-[0_3px_0_rgb(76_0_22_/_0.35)]" />
-  );
-
-  if (edge === "top") {
-    return (
-      <div
-        aria-hidden
-        className={cn(
-          "a2hs-hint a2hs-hint-up pointer-events-none absolute top-[calc(env(safe-area-inset-top,0px)+6px)] flex flex-col items-center gap-1",
-          side === "right" && "right-4",
-          side === "left" && "left-4",
-          side === "center" && "left-1/2 -translate-x-1/2",
-        )}
-      >
-        {arrow}
-        {pill}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      aria-hidden
-      className={cn(
-        "a2hs-hint pointer-events-none mt-3 flex w-max flex-col items-center gap-1",
-        side === "right" && "ml-auto",
-        side === "left" && "mr-auto",
-        side === "center" && "mx-auto",
-      )}
-    >
-      {pill}
-      {arrow}
-    </div>
   );
 }
