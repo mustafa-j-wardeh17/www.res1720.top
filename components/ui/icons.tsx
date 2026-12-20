@@ -326,6 +326,65 @@ export function AddSquareIcon({ className = "size-[20px]", ...rest }: IconProps)
   );
 }
 
+/** A horizontal "•••" — Safari 26's page menu, and most in-app browsers'. */
+export function MoreDotsIcon({ className = "size-[20px]", ...rest }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...rest}>
+      <circle cx="5" cy="12" r="2.1" />
+      <circle cx="12" cy="12" r="2.1" />
+      <circle cx="19" cy="12" r="2.1" />
+    </svg>
+  );
+}
+
+/** A vertical "⋮" — the overflow menu in Android browsers. */
+export function KebabIcon({ className = "size-[20px]", ...rest }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...rest}>
+      <circle cx="12" cy="5" r="2.1" />
+      <circle cx="12" cy="12" r="2.1" />
+      <circle cx="12" cy="19" r="2.1" />
+    </svg>
+  );
+}
+
+/** "Open in browser" — a window with an arrow leaving it. */
+export function ExternalIcon({ className = "size-[20px]", ...rest }: IconProps) {
+  return (
+    <svg {...stroked} strokeWidth={2.2} className={className} {...rest}>
+      <path d="M14 4h6v6" />
+      <path d="M20 4 11 13" />
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+    </svg>
+  );
+}
+
+export function LinkIcon({ className = "size-[18px]", ...rest }: IconProps) {
+  return (
+    <svg {...stroked} strokeWidth={2.4} className={className} {...rest}>
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" />
+    </svg>
+  );
+}
+
+/** A chunky arrow pointing down, for the "it is right here" cue. */
+export function PointerArrowIcon({ className = "size-[30px]", ...rest }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="var(--color-ox)"
+      strokeWidth={1.8}
+      strokeLinejoin="round"
+      className={className}
+      {...rest}
+    >
+      <path d="M9 2.5h6v9.5h4.5L12 21.5 4.5 12H9z" />
+    </svg>
+  );
+}
+
 /* ── Ordering ───────────────────────────────────────────────────────────── */
 
 export function LocateIcon({ className = "size-[19px]", ...rest }: IconProps) {

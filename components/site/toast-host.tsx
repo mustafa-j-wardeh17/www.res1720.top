@@ -4,12 +4,7 @@ import { useEffect } from "react";
 import { useUi } from "@/lib/store/ui";
 import { cn } from "@/lib/utils";
 
-/**
- * The single toast slot.
- *
- * On the storefront it sits above the raised mobile tab bar; in the console
- * there is no tab bar, so it drops to the bottom edge.
- */
+
 export function ToastHost({
   variant = "site",
 }: {
