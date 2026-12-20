@@ -7,14 +7,6 @@ import { resolveLines, useCart } from "@/lib/store/cart";
 const ProductsContext = createContext<Map<string, Product>>(new Map());
 const SaleContext = createContext<Record<string, number>>({});
 
-/**
- * Today's menu, for whatever on the page has to know what is in the bag. The
- * bag itself only remembers ids and quantities, so prices, names and photos
- * are always the current ones.
- *
- * `sale` is the percentage off each product on sale today (Settings →
- * Discounts), so every card and the bag show the price the checkout charges.
- */
 export function MenuProvider({
   products,
   sale = {},

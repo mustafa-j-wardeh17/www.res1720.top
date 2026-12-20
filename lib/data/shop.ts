@@ -7,10 +7,7 @@ import type { Locale, Shop } from "@/lib/types";
 import { mailLink, telLink, waLink } from "@/lib/whatsapp";
 import { hot } from "@/lib/hot-cache";
 
-/**
- * Pass to `updateTag` after saving anything on the customization page. One tag
- * for pages and shop facts alike: a page's buttons contain the shop's number.
- */
+
 export const PAGE_SETTINGS_TAG = "page-settings";
 
 /** The one row of `shop_settings`. */
@@ -55,14 +52,7 @@ const readCachedShop = unstable_cache(readShop, ["shop"], {
   revalidate: 300,
 });
 
-/**
- * What every page knows about the shop, in one language. Cached in production,
- * read fresh in `next dev`, asked for once per page.
- */
-/**
- * "Our WhatsApp" → the number as it is today. A button may be stored as one of
- * `OWN_CONTACTS`; this says where it leads now.
- */
+
 export const ownContactLink = (href: string, shop: Shop) =>
   ({
     [OWN_CONTACTS.whatsapp]: waLink(shop.whatsapp),

@@ -8,10 +8,7 @@ export const PRIMARY_NAV = [
 
 export type NavKey = (typeof PRIMARY_NAV)[number]["key"];
 
-/**
- * Column index of each tab in the five-slot mobile bar. Slot 2 is the raised
- * cart button, which the sliding marker skips.
- */
+
 export const MOBILE_TAB_INDEX: Record<NavKey, number> = {
   home: 0,
   shop: 1,

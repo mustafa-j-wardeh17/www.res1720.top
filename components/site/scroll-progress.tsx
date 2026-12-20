@@ -3,12 +3,6 @@
 import { useEffect, useRef } from "react";
 import { setStyleVars } from "@/lib/hooks/use-style-vars";
 
-/**
- * The hairline gradient bar across the top of every page.
- *
- * Runs outside React: the scroll handler writes `--sf-progress` straight onto
- * the node, so a page-long scroll costs zero renders.
- */
 export function ScrollProgress() {
   const barRef = useRef<HTMLDivElement>(null);
 

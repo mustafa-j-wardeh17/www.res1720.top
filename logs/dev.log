@@ -1,0 +1,11 @@
+
+> res-burger-ver-2@0.1.0 dev
+> next dev --hostname 127.0.0.1 --port 3008
+
+▲ Next.js 16.2.12 (Turbopack)
+- Local:         http://127.0.0.1:3008
+- Network:       http://127.0.0.1:3008
+- Environments: .env
+✓ Ready in 846ms
+
+[?25h

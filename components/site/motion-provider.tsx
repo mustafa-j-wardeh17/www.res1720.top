@@ -15,44 +15,31 @@ type ScrollToTarget = number | HTMLElement;
 interface MotionApi {
   /** Smooth-scroll through Lenis when it is running, else native. */
   scrollTo: (target: ScrollToTarget, opts?: { smooth?: boolean }) => void;
-  /**
-   * Freezes the page behind an overlay until the returned function is called.
-   * Each overlay holds its own: the page moves again only once the last one
-   * lets go, so the cart closing can never free the page under the intro.
-   */
-  holdScroll: () => () => void;
-  /**
-   * Hands an element to the motion layer and returns the function that takes
-   * it back. Called from a ref (see `useMotionMark`), so only ever with an
-   * element React has already hydrated.
-   */
+  holdScroll: () => () => void; // to prevent scrolling while open intro or cart
   track: (el: HTMLElement, kind: MotionKind) => () => void;
 }
 
+
+// ============================= Context and hooks =================================
+// To provide 3 skills to any component on project without passing props manually from parent to child
 const MotionContext = createContext<MotionApi>({
-  scrollTo: () => {},
-  holdScroll: () => () => {},
-  track: () => () => {},
+  scrollTo: () => { },
+  holdScroll: () => () => { },
+  track: () => () => { },
 });
 
 export const useMotion = () => useContext(MotionContext);
 
-/** Holds the page still for as long as `active` is true. */
+
+
+// prevent scroll while use it in a popup modal like cart so prevent scroll (while the component"cart opened"") because it return prevent scrolling from holdScroll
 export function useScrollLock(active: boolean) {
   const { holdScroll } = useMotion();
   useEffect(() => (active ? holdScroll() : undefined), [active, holdScroll]);
 }
 
-/**
- * A ref that gives its element an entrance (`reveal`) or a parallax drift
- * (`para`), and takes it away again when the element goes.
- *
- * A ref, not a search of the page: GSAP writes inline styles, and the page
- * arrives as server HTML that React hydrates later, one Suspense boundary at a
- * time. Styling an element React has not hydrated yet makes its attributes
- * disagree with what React renders (a hydration error). React attaches a ref
- * only once the element is its own.
- */
+
+// to apply a track motion operation on a component like reveal or parallax animation
 export function useMotionMark(kind: MotionKind) {
   const { track } = useMotion();
   return useCallback(
@@ -60,6 +47,7 @@ export function useMotionMark(kind: MotionKind) {
     [track, kind],
   );
 }
+// =================================================================================
 
 type Lenis = {
   raf: (time: number) => void;
@@ -84,12 +72,8 @@ const DECORATIONS =
 /** What a marked element gets: an entrance, or a parallax drift. */
 export type MotionKind = "reveal" | "para";
 
-/**
- * Resolves once the window has stood still for two frames running and nothing
- * has turned the wheel for a moment. Frames, not a timer: the browser finishes
- * a wheel's glide off the main thread, so on a busy page "no scroll event for
- * a while" can still be mid-glide.
- */
+  // =========================== scrollRests ===================================
+  // We use it before load Lenis because if lenis works while i am scrolling sometime we will have a scrolling crashes
 function scrollRests(quiet = 160) {
   return new Promise<void>((resolve) => {
     let lastInput = performance.now();
@@ -115,31 +99,16 @@ function scrollRests(quiet = 160) {
     requestAnimationFrame(check);
   });
 }
+// =================================================================================
 
-/**
- * The whole storefront motion layer: scroll reveals, parallax blobs, and Lenis
- * inertial scrolling — on native IntersectionObserver and CSS transitions, so
- * nothing heavy runs while the page loads.
- *
- * Triggers follow the page as it actually arrives rather than the address:
- * each marked element (`Reveal`, `Parallax`) hands itself over through a ref
- * once React has hydrated or mounted it, and takes its trigger with it when it
- * goes, so a page streamed in after the loading spinner is wired up as it
- * lands, before anything is painted.
- *
- * Lenis never fights the browser over where the window is. It is not created
- * until the page runs and the wheel has come to rest, it starts from wherever
- * the visitor already scrolled to, and after a page change it adopts the
- * position Next.js chose (the top, or the old spot when going back) instead
- * of gliding on from the last page.
- *
- * Lenis is loaded dynamically, when the page is idle: it touches `window` at
- * import time and must never run during SSR. Bundles are self-hosted, so
- * `script-src 'self' 'strict-dynamic'` covers them.
- */
 export function MotionProvider({ children }: { children: React.ReactNode }) {
+
   const pathname = usePathname();
   const lenisRef = useRef<Lenis | null>(null);
+  // =========================== Counter to lock Scrolling ===========================
+  // If open as example cart above the intro the counter well be 2 so the scrolling if one of them is close
+  // for example close the cart it well be one so the scrolling until this still holding because the counter is 1
+  // if use true/false way we may have a problem to have a false holding while the cart is close but intro is running (so here we access to scrolling)
   const holds = useRef(0);
 
   const applyHolds = useCallback(() => {
@@ -150,8 +119,23 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     else lenis?.start();
   }, []);
 
-  // Every marked element, and what it gets. The observers are made in the
-  // effect below; marks handed over before then wait in `waiting`.
+  const holdScroll = useCallback(() => {
+    holds.current += 1;
+    applyHolds();
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      holds.current -= 1;
+      applyHolds();
+    };
+  }, [applyHolds]);
+  // =================================================================================
+
+
+  // ============================== Waiting List ====================================
+  // We use this way because some tags process it's refs before useEffect end inside the MotionProvider when load page
+  // it works if the engine is ready(so element will added direct), and if engine not ready it will saved the tags inside the waiting and if engine is ready then run them direct once
   const waiting = useRef(new Map<HTMLElement, MotionKind>());
   const engine = useRef<{
     add: (el: HTMLElement, kind: MotionKind) => void;
@@ -167,18 +151,9 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       engine.current?.remove(el);
     };
   }, []);
+  // =================================================================================
 
-  const holdScroll = useCallback(() => {
-    holds.current += 1;
-    applyHolds();
-    let released = false;
-    return () => {
-      if (released) return;
-      released = true;
-      holds.current -= 1;
-      applyHolds();
-    };
-  }, [applyHolds]);
+
 
   useEffect(() => {
     let disposed = false;
@@ -187,13 +162,11 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
       .matches;
 
+    // ============================== Reveals ======================================
     /* ── Reveals ───────────────────────────────────────────────────────────
-       An IntersectionObserver instead of a scroll library: the browser works
-       out visibility off the main thread, and nothing measures the page on
-       load. A block already on screen when it arrives is left exactly as it
-       is (no fade-out-then-in of content the visitor is reading); one below
-       the fold is set back (`rv-wait`) and plays its entrance (`rv-show`,
-       app/globals.css) when it scrolls 10% into view. Once only. */
+      We use IntersectionObserver because it's work outside the main thread without continuous calculations with every movement
+      Reveals works when element enter the screen from bottom with 10%
+      */
     const revealIO = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -212,12 +185,15 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       },
       { rootMargin: "0px 0px -10% 0px" },
     );
+  // =================================================================================
 
-    /* ── Parallax ──────────────────────────────────────────────────────────
-       A blob drifts up by `66% × depth` of its height while its section
+  const blobs = new Map<HTMLElement, { section: Element; depth: number }>();
+
+  // =================================================================================
+  /* ── Parallax ──────────────────────────────────────────────────────────
+  A blob drifts up by `66% × depth` of its height while its section
        crosses the screen. Only blobs whose section is on screen are moved,
        reads are batched before writes, and at most once a frame. */
-    const blobs = new Map<HTMLElement, { section: Element; depth: number }>();
     const onScreen = new Set<HTMLElement>();
     let frame = 0;
     const paint = () => {
@@ -233,6 +209,8 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       }
       for (const [el, y] of moves) el.style.transform = `translate3d(0,${y.toFixed(2)}%,0)`;
     };
+    // =================================================================================
+
     const schedule = () => {
       if (!frame && onScreen.size) frame = requestAnimationFrame(paint);
     };
@@ -273,14 +251,6 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    /* ── Decorations ───────────────────────────────────────────────────────
-       The endless ones — tickers, floating stickers, the bobbing burger, the
-       rider on the delivery map, photo loaders — cost a repaint or a style
-       pass every frame.
-       Measured on a mid-range phone they were most of the page's main-thread
-       time. So they start only once the page has loaded and gone quiet
-       (`motion-ready` on <html>), and each one stops while it is off screen
-       (`data-anim="off"`). Both rules are in app/globals.css. */
     const root = document.documentElement;
     // Safari has no requestIdleCallback.
     const idle = (cb: () => void, timeout = 2500) =>
@@ -367,10 +337,8 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // A new page. Next.js has just put the window where it belongs (the top, or
-  // the old spot when going back); Lenis takes that as its own and lets go of
-  // any glide left over from the last page, which would drag the window back.
-  // A layout effect, so it happens before Lenis's next frame can.
+  // ===================== Sync Lenis while pathname changes ===========================
+  // we use useLayoutEffect to make Lenis take size of page and position y before load the page
   const firstPage = useRef(true);
   useLayoutEffect(() => {
     if (firstPage.current) {
@@ -382,6 +350,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     lenis.resize();
     lenis.scrollTo(window.scrollY, { immediate: true, force: true });
   }, [pathname]);
+  // =================================================================================
 
   const scrollTo = useCallback(
     (target: ScrollToTarget, opts?: { smooth?: boolean }) => {

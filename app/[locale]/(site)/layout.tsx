@@ -18,13 +18,7 @@ import { CartDrawer } from "@/components/site/cart-drawer";
 import { InstallPrompt } from "@/components/site/install-prompt";
 import { ToastHost } from "@/components/site/toast-host";
 
-/**
- * Storefront shell — everything that persists across the seven customer pages.
- *
- * The intro curtain is decided here, on the server, from a session cookie: that
- * is what stops returning visitors seeing a frame of it before hydration could
- * remove it.
- */
+
 export default async function SiteLayout({
   children,
   params,
@@ -40,8 +34,6 @@ export default async function SiteLayout({
     headers(),
     getMenu(),
     getShop(locale),
-    // Today's product discounts, so every price on the site is the one the
-    // checkout charges.
     readOrderSettingsHot()
       .then((settings) => pricingRules(settings))
       .then((rules) => rules.productPercents),
@@ -49,15 +41,13 @@ export default async function SiteLayout({
 
   const introSeen = cookieStore.get("sf_intro_seen")?.value === "1";
 
-  // An installed app is *launched*, not visited, and nothing about launching it
-  // ends a browser session — so its `sf_intro_seen` cookie survives every
-  // launch and the curtain would play exactly once, ever. The manifest's
-  // `start_url` carries a marker that only appears on a real launch, which
-  // re-arms the curtain here. See lib/pwa.ts.
+  // In installed application from web in Mobile the cookie still sf_intro_seen until we close the session so we use headers to prevent this problem to see the intro after session end
   const pwaLaunch = headerList.get(PWA_LAUNCH_HEADER) === "1";
 
   return (
+    // ClockProvider => To share a server time per components
     <ClockProvider now={requestTime()}>
+      {/* MotionProvider this is for animation and transitions */}
       <MotionProvider>
         <MenuProvider products={menu.products} sale={sale}>
           <div className="relative min-h-screen w-full overflow-x-clip bg-cream">
@@ -68,18 +58,13 @@ export default async function SiteLayout({
             <SiteHeader />
 
             {/* Clears the fixed header: 70px on phones, 96px from the pill nav up. */}
-            <main className="relative z-[1] pt-[70px] dt:pt-24">{children}</main>
+            <main className="relative z-1 pt-[70px] dt:pt-24">{children}</main>
 
-            {/* The runway that clears the floating tab bar is the footer's own
-                bottom padding (`--tabbar-h`), not a spacer element after it: a
-                spacer sits in the page background, which left a band of cream
-                below the dark footer on every phone. */}
             <SiteFooter shop={shop} />
             <MobileTabs />
 
             <CartDrawer />
-            {/* Waits for the curtain above to lift before it asks anything — see
-                the component. Renders nothing at all off a phone. */}
+
             <InstallPrompt />
             <ToastHost />
           </div>

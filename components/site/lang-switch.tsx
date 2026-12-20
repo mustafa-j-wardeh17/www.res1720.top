@@ -4,13 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-/**
- * Language toggle.
- *
- * A real anchor to the same route under the other locale — right-clickable,
- * shareable, and needing no client state. `usePathname` from i18n/navigation
- * returns the path *without* the locale prefix, which is what we re-prefix.
- */
+
 export function LangSwitch({
   compact = false,
   className,

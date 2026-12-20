@@ -109,12 +109,7 @@ export function InstallPrompt() {
       (nav as Navigator & { standalone?: boolean }).standalone === true;
     if (standalone) return;
 
-    // Chrome will not fire `beforeinstallprompt` unless the page is controlled
-    // by a service worker with a fetch handler, so public/sw.js — which does
-    // nothing else whatsoever — has to be registered before there is any
-    // Android install to offer. Registration is deliberately scoped to this
-    // branch: a visitor on a desktop, already inside the installed app, or one
-    // who has answered this once, never gets a worker they have no use for.
+
     if ("serviceWorker" in nav) {
       nav.serviceWorker.register("/sw.js").catch(() => {
         // Unsupported, blocked by policy, or insecure origin. The iOS variant

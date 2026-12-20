@@ -8,10 +8,6 @@ import type { Menu, Product } from "@/lib/types";
 import { getShop, ownContactLink } from "./shop";
 import { hot } from "@/lib/hot-cache";
 
-/**
- * The menu as customers see it: live products in live categories. The console
- * reads the same tables through `catalogue.ts`, drafts included.
- */
 
 const sorted = [{ sortOrder: "asc" as const }, { id: "asc" as const }];
 
@@ -85,16 +81,15 @@ export async function readMenu(): Promise<Menu> {
 /** Pass to `updateTag` after changing a category or a product. */
 export const MENU_TAG = "menu";
 
+// cache for 5 min
 const readCachedMenu = unstable_cache(readMenu, ["menu"], {
   tags: [MENU_TAG],
-  // Saving in the console publishes at once. This is for changes made behind
-  // its back, straight in the database.
   revalidate: 300,
 });
 
 /**
- * Cached in production, read fresh in `next dev`, and asked for only once per
- * page however many components want it.
+ * Cached in production
+ * deduplicate just single process for mutiple requests
  */
 export const getMenu = cache(() =>
   process.env.NODE_ENV === "development"

@@ -32,16 +32,7 @@ export function formatPercent(n: number, locale: string): string {
   return `${formatNumber(n, locale)}${locale === "ar" ? "٪" : "%"}`;
 }
 
-/**
- * Rewrite the Western digits inside an already-formatted string — a phone
- * number, an address, a time — into Eastern Arabic ones for the `ar` locale.
- *
- * `formatNumber` cannot do this job: it takes a number, so it would strip the
- * `+`, the spaces and the leading zero that make a dialable number readable.
- * Every other numeral on the Arabic site is Eastern Arabic, so a Western-digit
- * phone in the footer is the one place the page slips back into the other
- * language mid-sentence.
- */
+
 export function localizeDigits(value: string, locale: string): string {
   if (locale !== "ar") return value;
   const eastern = "٠١٢٣٤٥٦٧٨٩";

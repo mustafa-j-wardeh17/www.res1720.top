@@ -5,12 +5,7 @@ import { setStyleVars } from "@/lib/hooks/use-style-vars";
 
 const INTERACTIVE = "[data-magnet],button,a,input,select,textarea,summary";
 
-/**
- * The trailing ink ring that doubles in size over anything clickable.
- *
- * Pointer-fine only, and driven entirely by rAF + CSS variables so it never
- * enters the React render path.
- */
+
 export function CursorRing() {
   const ringRef = useRef<HTMLDivElement>(null);
 

@@ -11,14 +11,12 @@ import {
   unitPrice,
 } from "@/lib/product-options";
 
+
+// This file used for cart => open/close cart - add remove products - increase decrese qty (step) - remove products (remove)
+//
 interface CartState {
-  /**
-   * Line key → quantity, where the key is the product id plus its chosen
-   * options (see `lineKey`). Stored as a map so persistence stays tiny.
-   */
   items: Record<string, number>;
   open: boolean;
-  /** Product id that was just added — drives the transient "ADDED ✓" label. */
   lastAdded: string | null;
   hydrated: boolean;
 
@@ -84,14 +82,6 @@ export const useCart = create<CartState>()(
 
 /* ── Derived values ──────────────────────────────────────────────────────── */
 
-/**
- * Resolve the key→qty map into full product lines.
- *
- * Lines whose product or option is no longer on the menu are dropped rather
- * than swapped for something else: a customer who saved a 200g burger should
- * never find it quietly turned into a 120g one. A key with fewer options than
- * the product has comes from before the owner added one, and means its default.
- */
 export function resolveLines(
   items: Record<string, number>,
   products: Map<string, Product>,

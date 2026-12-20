@@ -14,11 +14,6 @@ import { Price } from "./price";
 import { useCartLines, useSale } from "./menu-provider";
 import { useScrollLock } from "./motion-provider";
 
-/**
- * The sliding bag: what is in it, at today's prices, and the way to checkout.
- * Delivery, offers and payment are on the checkout page, which has the room
- * to explain them.
- */
 export function CartDrawer() {
   const t = useTranslations();
   const locale = useLocale();

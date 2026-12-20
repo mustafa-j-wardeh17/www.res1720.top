@@ -49,11 +49,6 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
 
 /**
  * Desktop pill navigation.
- *
- * The travelling pill is *measured* from the active link rather than assuming
- * equal-width tabs: Arabic labels are markedly wider than their English
- * counterparts, so a quarter-width assumption would sit visibly off-centre in
- * RTL. Geometry is pushed to CSS custom properties, never a style attribute.
  */
 function PillNav() {
   const t = useTranslations("nav");
@@ -86,8 +81,6 @@ function PillNav() {
       });
     };
 
-    // Wait for the webfont to settle before measuring, or the pill lands on the
-    // fallback face's metrics and then jumps.
     place();
     const fonts = document.fonts;
     void fonts?.ready.then(place);

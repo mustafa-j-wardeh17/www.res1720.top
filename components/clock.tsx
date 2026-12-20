@@ -2,16 +2,13 @@
 
 import { createContext, useContext, useSyncExternalStore } from "react";
 
-/**
- * One clock for every "today · 7:42 PM" label, ticking each half minute.
- *
- * The server renders with its own time; while hydrating, React reads that same
- * time back from `ClockProvider`, so the first client render matches the
- * server's to the letter. It moves to the phone's clock straight after.
- */
+// we will use it tp prevent hydration errors because the difference between server time and client site
+// and to prevent memory leak because of usage tens of setInterval
 
 const ServerTime = createContext(0);
 
+
+// ClockProvider servertime value is the value of time from the server so pass the clock time to all components
 export function ClockProvider({
   now,
   children,

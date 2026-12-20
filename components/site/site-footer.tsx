@@ -6,10 +6,7 @@ import { localizeDigits } from "@/lib/utils";
 import { waLink } from "@/lib/whatsapp";
 import { PRIMARY_NAV } from "./site-nav";
 
-/**
- * Site footer. A server component — it is pure content, so none of it needs to
- * ship as JavaScript.
- */
+
 export async function SiteFooter({ shop }: { shop: Shop }) {
   const t = await getTranslations();
   const locale = await getLocale();
@@ -22,15 +19,7 @@ export async function SiteFooter({ shop }: { shop: Shop }) {
 
   return (
     <footer className="relative overflow-hidden bg-ox pt-[clamp(44px,6vw,86px)] pb-[calc(clamp(30px,4vw,50px)+var(--tabbar-h))] text-cream">
-      {/* The wordmark gets its own full-width row.
-          It used to sit in the first grid column, where an 80px display face
-          ran roughly twice the column's width and printed straight over the
-          PAGES list beside it. Given the whole measure it can be bigger *and*
-          legible, and the three link columns below divide evenly.
 
-          It outlines in cream rather than ink: the header's badge is drawn on
-          the cream page, where an ox border separates it from the ground —
-          down here the ground *is* ox, and that same border would vanish. */}
       <div className="shell flex flex-wrap items-center justify-between gap-[clamp(20px,3vw,40px)]">
         <Link
           href="/"
@@ -104,12 +93,7 @@ export async function SiteFooter({ shop }: { shop: Shop }) {
           >
             {t("footer.wa")}
           </a>
-          {/* The digits follow the page language, but Eastern Arabic ones carry
-              the bidi class *Arabic Number*, which makes the spaces between the
-              groups resolve right-to-left — `dir="ltr"` alone still printed the
-              number backwards, as +٠٢٨٨ ٩٤٧ ٥٦ ٩٧٠. Overriding bidi pins every
-              character to the order it is written in, which is the one thing a
-              dialable number cannot be allowed to lose. */}
+
           <p
             dir="ltr"
             className="mt-3.5 w-fit text-[16px] font-bold tracking-[0.06em] text-cream [unicode-bidi:bidi-override]"
