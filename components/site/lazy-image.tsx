@@ -63,7 +63,10 @@ function Frame({
   }, []);
 
   return (
+    // MotionProvider sets `data-anim` on this frame from outside React, and in
+    // dev it can do so before this part of the page has hydrated.
     <span
+      suppressHydrationWarning
       data-state={stage}
       className={cn(
         "lazy-frame",
