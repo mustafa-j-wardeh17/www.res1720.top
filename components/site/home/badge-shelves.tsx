@@ -11,6 +11,8 @@ import { Carousel } from "@/components/site/carousel";
 import { ProductBadge } from "@/components/site/product-badge";
 import { ProductPhotos } from "@/components/site/product-photos";
 import { AddToCart } from "@/components/site/add-to-cart";
+import { QuickAdd } from "@/components/site/quick-add";
+import { ProductOpen } from "@/components/site/product-open";
 
 type KickerTone = NonNullable<React.ComponentProps<typeof Kicker>["tone"]>;
 
@@ -174,6 +176,7 @@ function BadgeShelf({
                 <ProductBadge badge={product.badge} lang={lang} compact />
 
                 <ProductPhotos
+                  open={product.id}
                   images={product.images}
                   name={product.name[lang]}
                   sizes="(max-width: 640px) 46vw, (max-width: 1180px) 32vw, 300px"
@@ -181,23 +184,24 @@ function BadgeShelf({
                 />
 
                 <h3 className="display line-clamp-2 text-[17px] leading-[1.05] text-ox sm:text-[clamp(24px,2.2vw,32px)] sm:leading-none">
-                  {product.name[lang]}
+                  <ProductOpen id={product.id}>{product.name[lang]}</ProductOpen>
                 </h3>
                 <p className="line-clamp-2 text-[12px] leading-[1.4] font-medium text-body sm:line-clamp-none sm:text-[14px] sm:leading-[1.45]">
                   {product.desc[lang]}
                 </p>
 
-                {/* Price over a full-width button while two share a row;
-                    side by side once there is room. */}
-                <div className="mt-auto flex flex-col items-stretch gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5 sm:pt-1">
-                  <span className="display text-[21px] leading-none text-red sm:text-[30px]">
+                {/* A round "+" while two share a row, the full button once
+                    there is room. The rest of the card opens the dish. */}
+                <div className="mt-auto flex items-center justify-between gap-2 pt-0.5 sm:gap-2.5 sm:pt-1">
+                  <span className="display min-w-0 text-[20px] leading-none text-red sm:text-[30px]">
                     <Price
                       productId={product.id}
                       amount={unitPrice(product)}
                       badge
                     />
                   </span>
-                  <AddToCart product={product} compact />
+                  <QuickAdd product={product} className="sm:hidden" />
+                  <AddToCart product={product} className="relative z-[2] max-sm:hidden" />
                 </div>
               </article>
             ))}

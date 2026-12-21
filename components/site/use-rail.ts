@@ -11,7 +11,13 @@ import { useEffect, useRef, useState, type RefObject } from "react";
  * same numbers work in both directions: in RTL the browser counts
  * `scrollLeft` from 0 down into negatives, and `go` hands it the sign back.
  */
-export function useRail(track: RefObject<HTMLElement | null>, rtl: boolean, rewind = false) {
+export function useRail(
+  track: RefObject<HTMLElement | null>,
+  rtl: boolean,
+  rewind = false,
+  /** Stop a page at a time: as many cards as the rail shows (`--spv`). */
+  paged = false,
+) {
   const [stops, setStops] = useState(1);
   const [active, setActive] = useState(0);
 
@@ -56,7 +62,19 @@ export function useRail(track: RefObject<HTMLElement | null>, rtl: boolean, rewi
         const pad = parseFloat(rtl ? style.scrollPaddingRight : style.scrollPaddingLeft) || 0;
         const scrolled = Math.abs(el.scrollLeft);
         const list: number[] = [];
-        for (const slide of Array.from(el.children)) {
+        let stopsAt = Array.from(el.children);
+        if (paged) {
+          // A page is the cards in view. The last page ends on the last card,
+          // so it may repeat a few, but every page starts on a whole card.
+          const per = Math.max(1, Math.round(parseFloat(style.getPropertyValue("--spv")) || 1));
+          const last = Math.max(0, stopsAt.length - per);
+          const starts = new Set<number>();
+          for (let i = 0; i < stopsAt.length; i += per) starts.add(Math.min(i, last));
+          stopsAt.forEach((slide, i) => slide.toggleAttribute("data-snap", starts.has(i)));
+          el.toggleAttribute("data-paged", true);
+          stopsAt = stopsAt.filter((_, i) => starts.has(i));
+        }
+        for (const slide of stopsAt) {
           const r = slide.getBoundingClientRect();
           const fromStart = rtl ? box.right - r.right : r.left - box.left;
           const at = Math.min(max, Math.max(0, fromStart + scrolled - pad));

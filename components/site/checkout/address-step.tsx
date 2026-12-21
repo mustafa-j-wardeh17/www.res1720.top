@@ -321,7 +321,7 @@ function AddressForm({
               <button
                 type="button"
                 onClick={() => set({ location: null })}
-                className="text-[13px] font-extrabold text-red hover:text-ox"
+                className="text-[13px] font-extrabold text-red-ink hover:text-ox"
               >
                 {t("unpin")}
               </button>

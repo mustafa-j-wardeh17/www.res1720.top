@@ -30,7 +30,7 @@ export async function Reviews({
           {reviews.items.map((review, i) => (
             <figure
               key={i}
-              className="flex flex-col gap-3.5 rounded-[26px] border-[5px] border-cream bg-cream2 p-6 sh-8 shc-red"
+              className="flex flex-col gap-3.5 rounded-[22px] border-4 border-cream bg-cream2 p-5 sh-card shc-red sm:rounded-[26px] sm:border-[5px] sm:p-6"
             >
               <div
                 role="img"

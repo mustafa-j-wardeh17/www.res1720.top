@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { countOf, useCart } from "@/lib/store/cart";
@@ -8,18 +8,30 @@ import { useCustomer } from "@/lib/store/customer";
 import { formatAgorot, toAgorot } from "@/lib/money";
 import { salePrice } from "@/lib/pricing";
 import { optionsLabel } from "@/lib/product-options";
+import { pairings } from "@/lib/pairings";
 import { cn, formatNumber, initials, formatOrderNo } from "@/lib/utils";
 import { LazyImage } from "./lazy-image";
 import { Price } from "./price";
-import { useCartLines, useSale } from "./menu-provider";
+import { useCartLines, useProducts, useSale } from "./menu-provider";
+import { SideList } from "./side-list";
+import { useReorder } from "./order-again";
+import { RefreshIcon } from "@/components/ui/icons";
 import { useScrollLock } from "./motion-provider";
 
-export function CartDrawer() {
+/** Loaded the first time the bag is opened (cart-drawer-host.tsx). */
+export default function CartDrawer() {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
 
-  const open = useCart((s) => s.open);
+  const wantOpen = useCart((s) => s.open);
+  // Mounted closed, opened a frame later, so the first opening slides too.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const open = wantOpen && ready;
   const setOpen = useCart((s) => s.setOpen);
   const step = useCart((s) => s.step);
   const removeLine = useCart((s) => s.remove);
@@ -31,6 +43,17 @@ export function CartDrawer() {
 
   const lines = useCartLines();
   const count = countOf(lines);
+  const products = useProducts();
+  const again = useReorder();
+  // "On the side?": what the bag has no category of yet (lib/pairings.ts).
+  const sides = useMemo(
+    () =>
+      pairings(products.values(), {
+        cats: lines.map((l) => l.product.cat),
+        ids: lines.map((l) => l.product.id),
+      }),
+    [products, lines],
+  );
   const subtotal = lines.reduce(
     (sum, line) =>
       sum +
@@ -121,6 +144,16 @@ export function CartDrawer() {
               >
                 {t("cart.emptyBtn")}
               </button>
+              {again && (
+                <button
+                  type="button"
+                  onClick={again.reorder}
+                  className="btn btn-md mx-auto mt-3 flex bg-yolk text-ox sh-5 btn-lift"
+                >
+                  <RefreshIcon className="size-4" />
+                  {t("again.button")}
+                </button>
+              )}
               {lastOrder && (
                 <button
                   type="button"
@@ -183,7 +216,7 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => removeLine(key)}
-                            className="flex-none text-[12px] font-extrabold tracking-[0.1em] text-red hover:text-ox"
+                            className="-m-2 flex-none p-2 text-[12px] font-extrabold tracking-[0.1em] text-red-ink hover:text-ox"
                           >
                             {t("cart.remove")}
                           </button>
@@ -195,7 +228,7 @@ export function CartDrawer() {
                               type="button"
                               onClick={() => step(key, -1)}
                               aria-label={t("menu.decrease")}
-                              className="size-[27px] rounded-full text-[17px] leading-none font-extrabold hover:bg-yolk"
+                              className="size-9 rounded-full text-[18px] leading-none font-extrabold hover:bg-yolk"
                             >
                               −
                             </button>
@@ -206,7 +239,7 @@ export function CartDrawer() {
                               type="button"
                               onClick={() => step(key, 1)}
                               aria-label={t("menu.increase")}
-                              className="size-[27px] rounded-full text-[17px] leading-none font-extrabold hover:bg-yolk"
+                              className="size-9 rounded-full text-[18px] leading-none font-extrabold hover:bg-yolk"
                             >
                               +
                             </button>
@@ -221,6 +254,14 @@ export function CartDrawer() {
                 })}
               </ul>
 
+              {sides.length > 0 && (
+                <div className="mt-5 grid gap-2.5">
+                  <h3 className="text-[12px] font-extrabold tracking-[0.16em] text-ox uppercase">
+                    {t("cart.sides")}
+                  </h3>
+                  <SideList products={sides} />
+                </div>
+              )}
             </>
           )}
         </div>

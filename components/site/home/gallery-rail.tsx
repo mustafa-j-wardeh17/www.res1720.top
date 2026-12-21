@@ -3,15 +3,6 @@ import { Kicker, Reveal } from "@/components/site/primitives";
 import { Carousel } from "@/components/site/carousel";
 import { LazyImage } from "@/components/site/lazy-image";
 
-const CARD_TILT = [
-  "-rotate-[2.5deg]",
-  "rotate-[1.8deg]",
-  "-rotate-[1.2deg]",
-  "rotate-[2.4deg]",
-  "-rotate-[2deg]",
-  "rotate-[1.4deg]",
-];
-
 export function GalleryRail({
   gallery,
 }: {
@@ -31,22 +22,24 @@ export function GalleryRail({
 
         <Carousel label={gallery.title} variant="gallery" autoplay={3400}>
           {gallery.items.map((item, i) => (
+            // A print: white border, the photo, its caption under it. Straight,
+            // so a page of them lines up edge to edge with nothing clipped.
             <figure
               key={i}
-              className={`rounded-[22px] border-[5px] border-ox bg-white p-2.5 pb-[34px] sh-8 transition-transform duration-[350ms] hover:scale-[1.04] hover:rotate-0 ${CARD_TILT[i % CARD_TILT.length]}`}
+              className="group flex flex-col rounded-[18px] border-[3px] border-ox bg-white p-1.5 sh-card sm:rounded-[24px] sm:border-[5px] sm:p-2.5 dt:transition-transform dt:duration-300 dt:hover:-translate-y-2"
             >
-              <div className="aspect-[0.86] overflow-hidden rounded-[14px] bg-cream">
+              <div className="aspect-[4/5] overflow-hidden rounded-[12px] bg-cream sm:rounded-[16px]">
                 <LazyImage
                   src={item.image}
                   alt={item.title}
                   width={300}
-                  height={349}
-                  sizes="(max-width: 480px) 62vw, (max-width: 1100px) 30vw, 300px"
+                  height={375}
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 300px"
                   frameClassName="size-full"
-                  className="size-full object-cover"
+                  className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
                 />
               </div>
-              <figcaption className="pt-3 text-center text-[12px] font-extrabold tracking-[0.16em] text-ox">
+              <figcaption className="flex min-h-[38px] flex-1 items-center justify-center px-1 pt-2 pb-0.5 text-center text-[10.5px] leading-tight font-extrabold tracking-[0.12em] text-ox text-balance sm:min-h-[48px] sm:pt-3 sm:text-[12px] sm:tracking-[0.16em]">
                 {item.title}
               </figcaption>
             </figure>

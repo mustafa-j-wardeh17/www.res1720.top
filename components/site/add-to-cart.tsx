@@ -6,6 +6,7 @@ import type { Product, ProductOption } from "@/lib/types";
 import { pickOptions } from "@/lib/product-options";
 import { useCart } from "@/lib/store/cart";
 import { useUi } from "@/lib/store/ui";
+import { track } from "@/lib/funnel-client";
 import { cn } from "@/lib/utils";
 
 /**
@@ -21,7 +22,6 @@ export function AddToCart({
   options,
   className,
   tone = "ink",
-  compact = false,
 }: {
   product: Product;
   qty?: number;
@@ -29,8 +29,6 @@ export function AddToCart({
   options?: ProductOption[];
   className?: string;
   tone?: "ink" | "yolk";
-  /** Full width and smaller below 640px, for a card that shares its row. */
-  compact?: boolean;
 }) {
   const t = useTranslations("menu");
   const locale = useLocale();
@@ -53,6 +51,7 @@ export function AddToCart({
       onClick={() => {
         add(product, qty, options ?? pickOptions(product));
         setAdded(true);
+        track("add");
         pushToast(`${t("added")} · ${name}`);
       }}
       className={cn(
@@ -65,11 +64,6 @@ export function AddToCart({
           : tone === "ink"
             ? "bg-ox text-cream hover:bg-red"
             : "bg-yolk text-ox",
-        compact && [
-          "max-sm:w-full max-sm:px-2 max-sm:pt-[9px] max-sm:pb-1.5 max-sm:text-[11px] max-sm:tracking-[0.08em]",
-          // Only the yolk button has an outline to slim down.
-          tone === "yolk" && "max-sm:border-[3px]",
-        ],
         className,
       )}
     >

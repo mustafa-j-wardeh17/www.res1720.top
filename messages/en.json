@@ -100,7 +100,13 @@
     "off": "−{n}%",
     "badgeOnly": "ONLY {name}",
     "badgeClear": "Show the whole menu, not only {name}",
-    "dishesHeading": "Dishes"
+    "dishesHeading": "Dishes",
+    "choose": "Choose options",
+    "addOne": "Add to bag",
+    "pairWith": "Goes well with",
+    "qty": "Quantity",
+    "sortBy": "Sort by",
+    "categories": "Menu categories"
   },
   "cart": {
     "title": "YOUR ORDER",
@@ -111,7 +117,9 @@
     "sub": "Subtotal",
     "note": "Delivery and any offers are worked out at checkout.",
     "checkout": "CHECKOUT",
-    "lastOrder": "Track order #{n}"
+    "lastOrder": "Track order #{n}",
+    "view": "View order",
+    "sides": "On the side?"
   },
   "about": {
     "since": "SINCE {year}"
@@ -1596,6 +1604,19 @@
       "midnight": "Midnight",
       "allRequired": "Every field is required: customers see all of it on About and Contact.",
       "fixFields": "{n} fields need fixing."
+    },
+    "funnel": {
+      "title": "WAY TO AN ORDER",
+      "sub": "The last {n} days, step by step.",
+      "rate": "{n}% of the step before",
+      "note": "Visits are counted once per browser session, with nothing about the visitor kept. Orders are the real orders, cancelled ones left out.",
+      "steps": {
+        "visit": "Visited the site",
+        "view": "Looked at the menu",
+        "add": "Added to the bag",
+        "checkout": "Reached checkout",
+        "order": "Ordered"
+      }
     }
   },
   "checkout": {
@@ -1883,5 +1904,25 @@
       "insecure": "Your browser only shares your location over a secure connection.",
       "outside": "You seem to be far from all our branches."
     }
+  },
+  "again": {
+    "title": "Order again",
+    "button": "ORDER AGAIN",
+    "added": "YOUR LAST ORDER IS IN THE BAG",
+    "more": "+{n} more",
+    "count": "{count, plural, one {{n} item} other {{n} items}}"
+  },
+  "status": {
+    "openNow": "Open now",
+    "until": "until {time}",
+    "closedNow": "Closed now",
+    "opens": "Opens {when} at {time}",
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "delivery": "Delivery 30–45 min",
+    "pickup": "Pickup ~20 min",
+    "ahead": "Order ahead",
+    "paused": "Online orders paused",
+    "midnight": "Midnight"
   }
 }

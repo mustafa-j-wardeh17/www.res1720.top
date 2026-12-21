@@ -8,7 +8,7 @@ import { ArrowIcon, BackIcon } from "@/components/ui/icons";
 import { useRail } from "./use-rail";
 
 
-type Variant = "cards" | "wide" | "gallery";
+type Variant = "cards" | "wide" | "gallery" | "tiles";
 
 export function Carousel({
   children,
@@ -38,7 +38,7 @@ export function Carousel({
   const slides = Children.toArray(children);
 
   const track = useRef<HTMLDivElement>(null);
-  const rail = useRail(track, rtl);
+  const rail = useRail(track, rtl, false, true);
   const { stops, active, go, step } = rail;
 
   /* ── Autoplay ─────────────────────────────────────────────────────────── */

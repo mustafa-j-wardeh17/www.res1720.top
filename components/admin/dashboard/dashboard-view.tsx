@@ -10,6 +10,8 @@ import { ArrowIcon, BellIcon, PencilIcon, PlusIcon, StoreIcon } from "@/componen
 import { useCan, useCurrentUser } from "@/components/admin/current-user";
 import { MeterBar, MeterTrack, PageHead } from "@/components/admin/ui";
 import { StatusChip } from "@/components/admin/orders/order-parts";
+import type { FunnelView } from "@/lib/funnel";
+import { FunnelCard } from "./funnel-card";
 
 /** Bar heights for a week of numbers: the biggest day is full height. */
 const bars = (values: number[]) => {
@@ -31,6 +33,7 @@ export function DashboardView({
   menu,
   orders,
   branch,
+  funnel = null,
 }: {
   /** Null for someone who may not see the products. */
   menu: MenuSummary | null;
@@ -38,6 +41,8 @@ export function DashboardView({
   orders: OrderStats | null;
   /** The one branch the numbers are for, or null for all of theirs. */
   branch: number | null;
+  /** The way to an order, site-wide; null for someone who may not see orders. */
+  funnel?: FunnelView | null;
 }) {
   const t = useTranslations("admin");
   const locale = useLocale();
@@ -274,6 +279,9 @@ export function DashboardView({
           ))}
         </div>
       )}
+
+      {/* ── The way to an order ─────────────────────────────────────────── */}
+      {funnel && branch === null && <FunnelCard funnel={funnel} />}
 
       {/* ── Today, branch by branch ────────────────────────────────────── */}
       {manyBranches && branch === null && (

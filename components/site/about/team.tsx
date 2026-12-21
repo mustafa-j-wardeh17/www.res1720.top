@@ -23,7 +23,7 @@ export function Team({ team }: { team: SectionContent<"about", "team"> }) {
             {team.members.map((member, i) => (
               <article
                 key={i}
-                className="flex flex-col rounded-[28px] border-[5px] border-ox bg-cream2 p-3.5 sh-8"
+                className="flex flex-col rounded-[24px] border-4 border-ox bg-cream2 p-3 sh-card sm:rounded-[28px] sm:border-[5px] sm:p-3.5"
               >
                 <div className="aspect-square overflow-hidden rounded-[20px] border-4 border-ox bg-cream">
                   <LazyImage
@@ -31,7 +31,7 @@ export function Team({ team }: { team: SectionContent<"about", "team"> }) {
                     alt={`${member.name} — ${member.position}`}
                     width={420}
                     height={420}
-                    sizes="(max-width: 560px) 88vw, (max-width: 1180px) 42vw, 380px"
+                    sizes="(max-width: 640px) 90vw, (max-width: 1024px) 46vw, 380px"
                     frameClassName="size-full"
                     className="size-full object-cover"
                   />
@@ -40,7 +40,7 @@ export function Team({ team }: { team: SectionContent<"about", "team"> }) {
                   <h3 className="display text-[26px] leading-none text-ox">
                     {member.name}
                   </h3>
-                  <div className="mt-1.5 text-[12px] font-extrabold tracking-[0.16em] text-red">
+                  <div className="mt-1.5 text-[12px] font-extrabold tracking-[0.16em] text-red-ink">
                     {member.position}
                   </div>
                   <p className="mt-2.5 text-[14px] leading-normal font-medium whitespace-pre-line text-body empty:hidden">

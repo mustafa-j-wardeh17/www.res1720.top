@@ -14,7 +14,10 @@ import { ScrollProgress } from "@/components/site/scroll-progress";
 import { SiteHeader } from "@/components/site/site-header";
 import { MobileTabs } from "@/components/site/mobile-tabs";
 import { SiteFooter } from "@/components/site/site-footer";
-import { CartDrawer } from "@/components/site/cart-drawer";
+import { CartDrawerHost } from "@/components/site/cart-drawer-host";
+import { CartBar } from "@/components/site/cart-bar";
+import { ProductSheetHost } from "@/components/site/product-sheet-host";
+import { FunnelVisit } from "@/components/site/funnel-visit";
 import { InstallPrompt } from "@/components/site/install-prompt";
 import { ToastHost } from "@/components/site/toast-host";
 
@@ -63,7 +66,10 @@ export default async function SiteLayout({
             <SiteFooter shop={shop} />
             <MobileTabs />
 
-            <CartDrawer />
+            <CartBar />
+            <CartDrawerHost />
+            <ProductSheetHost />
+            <FunnelVisit />
 
             <InstallPrompt />
             <ToastHost />

@@ -27,6 +27,9 @@ export function MenuProvider({
   );
 }
 
+/** Every live product, by id. */
+export const useProducts = () => useContext(ProductsContext);
+
 /** Percent off a product today; 0 when it is not on sale. */
 export function useSalePercent(productId: string): number {
   return useContext(SaleContext)[productId] ?? 0;

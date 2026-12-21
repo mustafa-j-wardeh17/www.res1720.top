@@ -1194,3 +1194,28 @@ model MailCampaign {
   @@index([createdAt])
   @@map("mail_campaigns")
 }
+
+/// One step of the way to an order (lib/funnel.ts).
+enum FunnelStep {
+  /// Opened any page of the site.
+  visit
+  /// Looked at the menu or at a dish.
+  view
+  /// Put something in the bag.
+  add
+  /// Reached the checkout.
+  checkout
+}
+
+/// How many visits reached each step of the way to an order, by the shop's
+/// day. Counts only: no visitor, address or cookie is stored. A visit counts
+/// once per step per browser session. Orders themselves are counted from
+/// `orders`, which knows them for certain.
+model FunnelDay {
+  day   DateTime   @db.Date
+  step  FunnelStep
+  count Int        @default(0) @db.UnsignedInt
+
+  @@id([day, step])
+  @@map("funnel_days")
+}

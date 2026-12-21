@@ -22,11 +22,14 @@
   --color-cream: #f5e3cd;
   --color-cream2: #faf0e1;
   --color-red: #eb1612; /* #f91814 until white on it failed AA (4.06:1); now 4.51:1 */
+  /* Red for small text: plain red is 3.6:1 on cream, fine for big prices
+     (large text needs 3:1) but not for a 12px label. 5.03:1. */
+  --color-red-ink: #c0110e;
   --color-amber: #f4a804;
   --color-yolk: #ffd750;
   --color-ox: #4c0016;
   --color-ink: #1b1b1b;
-  --color-mut: #8a6a72;
+  --color-mut: #785860; /* #8a6a72 until it failed AA on cream (3.82:1); now 4.98:1 */
   --color-body: #5b3a41;
   --color-body2: #4a2d34;
   --color-lime: #8bd44f;
@@ -287,7 +290,11 @@ html[dir="rtl"] {
        indicator. The footer reserves this so nothing is ever covered — and,
        just as importantly, so no strip of page background is left showing
        under the footer. Zero once the bar is gone (see the `dt` query). */
-    --tabbar-h: calc(126px + env(safe-area-inset-bottom, 0px));
+    --tabbar-base: calc(126px + env(safe-area-inset-bottom, 0px));
+    /* The "view order" bar above the tab bar (components/site/cart-bar.tsx),
+       while the bag has something in it. */
+    --cartbar-h: 0px;
+    --tabbar-h: calc(var(--tabbar-base) + var(--cartbar-h));
 
     /* A product card's hard shadow (`.pcard`), smaller while cards run two
        to a row. */
@@ -302,8 +309,15 @@ html[dir="rtl"] {
     }
   }
 
+  @media (max-width: 899.98px) {
+    html[data-cartbar] {
+      --cartbar-h: 66px;
+    }
+  }
+
   @media (min-width: 900px) {
     :root {
+      --tabbar-base: 0px;
       --tabbar-h: 0px;
     }
   }
@@ -2015,21 +2029,27 @@ html.lenis body {
    can shadow a Tailwind utility.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* The rail spills past its own box — cards are tilted and carry 8–10px offset
-   shadows — so the clipping happens on the section's shell, sideways only. */
+/* Whole cards only. A rail shows a whole number of cards, never a sliver of
+   the next one: it stops at the column's edges, and the cards are sized so
+   that N of them, the gaps between them and the last one's hard shadow fill
+   the column exactly. Swiping, the arrows and the dots move a page at a time
+   (use-rail.ts marks the first card of each page as a snap point).
+
+   The shadow is the one every rail card wears (`.sh-card`): --pc-sx/--pc-sy,
+   smaller on a phone. It falls right in both directions, so the room for it
+   is on the right; in RTL that is the start, which is where the rail snaps
+   (use-rail.ts reads the start padding). Every gap is wider than the
+   shadow, so a card's shadow never reaches its neighbour and the card past
+   the edge never shows. */
 .sf-clip {
-  /* overflow-x: clip; */
   overflow-y: visible;
 }
 
-/* The track is a native scroll box with CSS snapping. A scroll box clips on
-   both axes, so it reaches out to the window's edges (where the next card
-   peeks in) and past the cards' tilt and hard shadow above and below, then
-   pads itself back in by the same amounts: the cards sit exactly where they
-   did, and nothing of them is cut off. Slides-per-view and the gap come from
-   the variant below. */
+/* A scroll box clips on both axes, so it reaches above and below the cards
+   for the corner stickers, the hover lift and the shadow, and pads itself
+   back in by the same amounts. */
 .sf-track {
-  --spv: 1.12;
+  --spv: 1;
   --gap: 16px;
   display: flex;
   align-items: stretch;
@@ -2039,18 +2059,17 @@ html.lenis body {
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  margin-block: -16px -28px;
-  padding-block: 16px 28px;
-  /* Out to the window's edges (the shell or the page clips it from there),
-     with the first card still lined up with the column. */
-  --sf-out: max(0px, calc(50vw - 50%));
-  margin-inline: calc(-1 * var(--sf-out));
-  padding-inline: calc(var(--sf-out) + 5px);
-  /* Must equal the padding. A percentage here would be of the track itself,
-     not of the column, so components/site/use-rail.ts sets the exact pixels;
-     this is the right answer until then whenever the window is narrower than
-     the shell's maximum, i.e. on every phone and most laptops. */
-  scroll-padding-inline: calc(var(--shell-pad) + 5px);
+  margin-block: -22px -30px;
+  padding-block: 22px 30px;
+  /* +1px: a scroll box ends on a whole pixel, which can round the last
+     card's shadow short by a fraction. */
+  padding-left: 0;
+  padding-right: calc(var(--pc-sx) + 1px);
+  scroll-padding-inline: 0;
+}
+
+html[dir="rtl"] .sf-track {
+  scroll-padding-inline: calc(var(--pc-sx) + 1px);
 }
 
 .sf-track::-webkit-scrollbar {
@@ -2070,88 +2089,103 @@ html.lenis body {
 }
 
 /* Equal-height cards: the slide takes its height from the row, the card fills
-   the slide. Without both, a short card leaves a ragged bottom edge. */
+   the slide. Before the rail is measured every card is a snap point. */
 .sf-slide {
   flex: 0 0 calc((100% - (var(--spv) - 1) * var(--gap)) / var(--spv));
   min-width: 0;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.sf-track[data-paged] .sf-slide:not([data-snap]) {
+  scroll-snap-align: none;
 }
 
 .sf-slide>* {
   height: 100%;
 }
 
-/* Slides per view, by window width. The fractions are the peek; the top step
-   is whole, because at that width the rail usually shows everything anyway. */
-.sf-track[data-variant="gallery"] {
-  --spv: 1.5;
-  --gap: 14px;
+/* The hard shadow of a card in a rail, in step with the room the rail
+   leaves for it. Colour from `.shc-*`, as `.sh-*`. */
+.sh-card {
+  box-shadow: var(--pc-sx) var(--pc-sy) 0 var(--shc, var(--color-ox));
 }
 
-.sf-track[data-variant="wide"] {
-  --spv: 1.06;
-  --gap: 14px;
-}
+/* ── Cards per view, by window width: always whole ─────────────────────── */
 
-/* Product cards (`.pcard`): two to a view on a phone. A card and its hard
-   shadow are one unit, so the rail is padded to the column on the left and to
-   the column plus the shadow on the right: the first card starts on the
-   column's edge and the last one in view ends with its shadow on the other.
-   A shadow falls right in RTL too, where that room is at the start, and the
-   rail snaps there (use-rail.ts reads the start padding). The next card peeks
-   in from the gutter. */
+/* Product cards (`.pcard`). */
 .sf-track[data-variant="cards"] {
   --spv: 2;
   --gap: 12px;
-  padding-left: var(--sf-out);
-  padding-right: calc(var(--sf-out) + var(--pc-sx));
-  scroll-padding-inline: var(--shell-pad);
 }
 
-@media (min-width: 480px) {
-  .sf-track[data-variant="gallery"] {
-    --spv: 2.25;
+/* Category tiles on the home page: two on a phone, five on a desktop. */
+.sf-track[data-variant="tiles"] {
+  --spv: 2;
+  --gap: 14px;
+}
+
+/* Photos. */
+.sf-track[data-variant="gallery"] {
+  --spv: 2;
+  --gap: 12px;
+}
+
+/* Wide cards: reviews, the team. */
+.sf-track[data-variant="wide"] {
+  --spv: 1;
+  --gap: 16px;
+}
+
+@media (min-width: 560px) {
+  .sf-track[data-variant="tiles"] {
+    --spv: 3;
     --gap: 18px;
   }
 }
 
 @media (min-width: 640px) {
   .sf-track[data-variant="cards"] {
-    --spv: 2.1;
-    --gap: 20px;
-  }
-}
-
-@media (min-width: 560px) {
-  .sf-track[data-variant="wide"] {
-    --spv: 1.75;
-    --gap: 20px;
-  }
-}
-
-@media (min-width: 768px) {
-  .sf-track[data-variant="gallery"] {
-    --spv: 3.25;
     --gap: 22px;
   }
+
+  .sf-track[data-variant="wide"] {
+    --spv: 2;
+    --gap: 22px;
+  }
+
+  .sf-track[data-variant="gallery"] {
+    --spv: 3;
+    --gap: 20px;
+  }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
+  .sf-track[data-variant="tiles"] {
+    --spv: 4;
+    --gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
   .sf-track[data-variant="cards"] {
-    --spv: 3.1;
-    --gap: 24px;
+    --spv: 3;
+    --gap: 26px;
   }
 
   .sf-track[data-variant="wide"] {
-    --spv: 2.3;
+    --spv: 3;
+    --gap: 26px;
+  }
+
+  .sf-track[data-variant="gallery"] {
+    --spv: 4;
     --gap: 24px;
   }
-}
 
-@media (min-width: 1100px) {
-  .sf-track[data-variant="gallery"] {
-    --spv: 4.25;
-    --gap: 26px;
+  .sf-track[data-variant="tiles"] {
+    --spv: 5;
+    --gap: 24px;
   }
 }
 
@@ -2160,10 +2194,14 @@ html.lenis body {
     --spv: 4;
     --gap: 28px;
   }
+}
 
-  .sf-track[data-variant="wide"] {
-    --spv: 3;
-    --gap: 26px;
+/* A tilting hover would swing a corner past the rail's edge and be clipped
+   there: in a rail, cards only lift. */
+@media (min-width: 900px) {
+  .sf-slide .card-hover-l:hover,
+  .sf-slide .card-hover-r:hover {
+    transform: translateY(-8px);
   }
 }
 
@@ -2622,4 +2660,59 @@ html.lenis body {
 html:not(.motion-ready) :is(.marquee-track, .floaty, .floaty-slow, .rider, .animate-bob):not([data-intro] *),
 :is(.marquee-track, .floaty, .floaty-slow, .rider, .animate-bob, [class*="animate-[blink"])[data-anim="off"]:not([data-intro] *) {
   animation-play-state: paused;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PRODUCT SHEET (components/site/product-sheet.tsx)
+   ───────────────────────────────────────────────────────────────────────────
+   Rises from the bottom edge on a phone, like the add-to-home-screen sheet;
+   from the desktop width it is a dialog in the middle of the window that
+   settles into place. Outside every @layer on purpose: at the desktop width it
+   has to win over the phone's `inset-x-0 bottom-0` utilities.
+   ═══════════════════════════════════════════════════════════════════════════ */
+.sheet-panel {
+  transform: translateY(104%);
+  transition: transform 0.5s var(--ease-smash);
+  will-change: transform;
+}
+
+.sheet-open .sheet-panel {
+  transform: translateY(0);
+}
+
+@media (min-width: 900px) {
+  .sheet-panel {
+    left: 50%;
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.97);
+    transition:
+      transform 0.38s var(--ease-smash),
+      opacity 0.22s ease;
+  }
+
+  .sheet-open .sheet-panel {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel {
+    transition: opacity 0.15s ease;
+  }
+}
+
+/* The "view order" bar: just above the tab bar's raised cart gem on a phone;
+   the desktop pill places itself (cart-bar.tsx). */
+.cartbar {
+  bottom: calc(var(--tabbar-base) + 2px);
+}
+
+@media (min-width: 900px) {
+  .cartbar {
+    bottom: 24px;
+  }
 }

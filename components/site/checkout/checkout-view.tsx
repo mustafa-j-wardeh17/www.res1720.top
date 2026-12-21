@@ -12,6 +12,7 @@ import { canOrderNow, orderSlots } from "@/lib/orders/schedule";
 import type { LatLng } from "@/lib/branches/geo";
 import { deliveringBranches, pickupBranches, routeOrder } from "@/lib/branches/route";
 import { countOf, pricedLines, useCart } from "@/lib/store/cart";
+import { track } from "@/lib/funnel-client";
 import { newId, useCustomer, type SavedAddress } from "@/lib/store/customer";
 import { optionsLabel } from "@/lib/product-options";
 import { useStyleVars } from "@/lib/hooks/use-style-vars";
@@ -63,6 +64,8 @@ export function CheckoutView({ config }: { config: CheckoutConfig }) {
   const lines = useCartLines();
   const cartReady = useCart((s) => s.hydrated);
   const clearCart = useCart((s) => s.clear);
+  // One more visit reached the checkout (lib/funnel.ts).
+  useEffect(() => track("checkout"), []);
   const customer = useCustomer();
   const ready = cartReady && customer.hydrated;
 
@@ -214,7 +217,7 @@ export function CheckoutView({ config }: { config: CheckoutConfig }) {
       .then((found) => {
         customer.setPending(null);
         if (!found) return;
-        customer.rememberOrder({ id: found.id, path: found.path, at: new Date(pending.at).toISOString(), total: found.total });
+        customer.rememberOrder({ id: found.id, path: found.path, at: new Date(pending.at).toISOString(), total: found.total, items: useCart.getState().items });
         clearCart();
         setRecovered(found);
       })
@@ -265,7 +268,7 @@ export function CheckoutView({ config }: { config: CheckoutConfig }) {
 
     if (result.ok) {
       setState({ kind: "done" });
-      customer.rememberOrder({ id: result.orderId, path: result.path, at: new Date().toISOString(), total: draft.expectedTotal });
+      customer.rememberOrder({ id: result.orderId, path: result.path, at: new Date().toISOString(), total: draft.expectedTotal, items: useCart.getState().items });
       clearCart();
       if (result.redirect) window.location.assign(result.redirect);
       else window.location.assign(result.path);

@@ -34,6 +34,8 @@ export const POLICIES = {
   /** The same email address, from anywhere: stops welcome-mail bombing. */
   subscribeEmail: { limit: 3, windowMs: HOUR },
   unsubscribe: { limit: 20, windowMs: 15 * MINUTE },
+  /** Steps of the way to an order (app/api/funnel): four per session. */
+  funnel: { limit: 24, windowMs: HOUR },
 
   // ── Console, per signed-in person ───────────────────────────────────────
   /** Creating, saving and deleting anything in the dashboard. */

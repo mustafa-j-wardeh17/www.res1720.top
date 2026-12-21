@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { getMenu } from "@/lib/data/menu";
 import { getPageContent } from "@/lib/data/pages";
+import { getOrdering } from "@/lib/data/ordering";
+import { OrderStatus } from "@/components/site/order-status";
 import { pageMetadata } from "@/lib/seo";
 import { Kicker } from "@/components/site/primitives";
 import { MenuBrowser } from "@/components/site/menu/menu-browser";
@@ -34,9 +36,10 @@ export default async function MenuPage({
   const onlyBadge = slug(badge);
   const onlyCat = slug(cat);
 
-  const [{ hero }, menu] = await Promise.all([
+  const [{ hero }, menu, ordering] = await Promise.all([
     getPageContent("menu", locale),
     getMenu(),
+    getOrdering(locale),
   ]);
 
   return (
@@ -52,8 +55,14 @@ export default async function MenuPage({
             <p className="mx-auto max-w-[620px] text-[clamp(15px,1.4vw,19px)] font-semibold whitespace-pre-line text-ox empty:hidden">
               {hero.subtitle}
             </p>
+            <OrderStatus ordering={ordering} className="mt-5 justify-center" />
           </div>
         </section>
+      )}
+      {!hero && (
+        <div className="shell pt-6">
+          <OrderStatus ordering={ordering} />
+        </div>
       )}
 
       <MenuBrowser

@@ -35,6 +35,9 @@ export interface RecentOrder {
   at: string;
   /** Agorot. */
   total: number;
+  /** The bag as it was sent (cart line key → quantity), for "order again".
+      Only on this phone, and only for orders placed from it. */
+  items?: Record<string, number>;
 }
 
 /**
@@ -99,6 +102,18 @@ const isAddress = (a: unknown): a is SavedAddress => {
         Number.isFinite(x.location.lng)))
   );
 };
+const isBag = (items: unknown): items is Record<string, number> =>
+  !!items &&
+  typeof items === "object" &&
+  Object.entries(items).length <= 60 &&
+  Object.entries(items).every(
+    ([key, qty]) =>
+      /^[0-9]{1,10}(:[0-9]{1,10}){0,10}$/.test(key) &&
+      Number.isInteger(qty) &&
+      qty > 0 &&
+      qty < 100,
+  );
+
 const isOrder = (o: unknown): o is RecentOrder => {
   const x = o as RecentOrder;
   return (
@@ -107,7 +122,8 @@ const isOrder = (o: unknown): o is RecentOrder => {
     typeof x.path === "string" &&
     /^\/(ar|en)\/order\/[A-Za-z0-9_-]{32}$/.test(x.path) &&
     typeof x.at === "string" &&
-    Number.isFinite(x.total)
+    Number.isFinite(x.total) &&
+    (x.items === undefined || isBag(x.items))
   );
 };
 
@@ -168,12 +184,17 @@ export const useCustomer = create<CustomerState>()(
         })),
       pickAddress: (id) => set({ addressId: id }),
       rememberOrder: (order) =>
-        set((s) => ({
-          orders: [order, ...s.orders.filter((o) => o.id !== order.id)].slice(
-            0,
-            MAX_ORDERS,
-          ),
-        })),
+        set((s) => {
+          // The order page remembers it again without the bag: keep the bag.
+          const before = s.orders.find((o) => o.id === order.id);
+          const items = order.items ?? before?.items;
+          return {
+            orders: [
+              { ...order, ...(items && { items }) },
+              ...s.orders.filter((o) => o.id !== order.id),
+            ].slice(0, MAX_ORDERS),
+          };
+        }),
       setPending: (pending) => set({ pending }),
       markHydrated: () => set({ hydrated: true }),
     }),

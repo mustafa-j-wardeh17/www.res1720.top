@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { isRtl } from "@/i18n/routing";
 import { cn, formatNumber, initials } from "@/lib/utils";
 import { ChevronIcon } from "@/components/ui/icons";
+import { useUi } from "@/lib/store/ui";
 import { LazyImage } from "./lazy-image";
 import { useRail } from "./use-rail";
 
@@ -16,6 +17,8 @@ interface PhotosProps {
   sizes: string;
   /** Which way the card reads, where that is not the page's own direction. */
   dir?: "ltr" | "rtl";
+  /** Fetch at once, not on approach: the product sheet, already in view. */
+  eager?: boolean;
 }
 
 /**
@@ -28,12 +31,27 @@ interface PhotosProps {
  */
 export function ProductPhotos({
   className,
+  open,
   ...props
-}: PhotosProps & { className?: string }) {
+}: PhotosProps & {
+  className?: string;
+  /** A product id: a tap on the photo opens its sheet. The arrows and dots
+      still turn the photos, and a swipe is not a tap (use-rail.ts). */
+  open?: string;
+}) {
   const { images, name } = props;
+  const openProduct = useUi((s) => s.openProduct);
   return (
     <div
+      onClick={
+        open
+          ? (e) => {
+              if (!(e.target as HTMLElement).closest("button")) openProduct(open);
+            }
+          : undefined
+      }
       className={cn(
+        open && "z-[2] cursor-pointer",
         "relative grid flex-none place-items-center overflow-hidden rounded-[22px] border-4 border-ox",
         images.length > 0 ? "bg-white" : "bg-amber",
         className,
@@ -44,7 +62,7 @@ export function ProductPhotos({
           {initials(name)}
         </span>
       ) : images.length === 1 ? (
-        <Photo src={images[0]} alt={name} sizes={props.sizes} />
+        <Photo src={images[0]} alt={name} sizes={props.sizes} eager={props.eager} />
       ) : (
         // Other photos, or the other direction: start over.
         <Gallery key={`${props.dir} ${images.join(" ")}`} {...props} />
@@ -81,7 +99,7 @@ function Photo({
   );
 }
 
-function Gallery({ images, name, sizes, dir }: PhotosProps) {
+function Gallery({ images, name, sizes, dir, eager }: PhotosProps) {
   const t = useTranslations("menu");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -90,7 +108,7 @@ function Gallery({ images, name, sizes, dir }: PhotosProps) {
   const track = useRef<HTMLDivElement>(null);
   // Rewinds: past the last photo comes the first again.
   const { active, go, step, dragHandlers } = useRail(track, rtl, true);
-  const [reached, setReached] = useState(false);
+  const [reached, setReached] = useState(Boolean(eager));
 
   // The arrows point left and right whatever the language; what is mirrored is
   // which of them means "next".
