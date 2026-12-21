@@ -28,10 +28,10 @@ export function OptionPicker({
 
   return product.optionGroups?.map((group, groupIndex) => (
     <fieldset key={group.id} className="min-w-0">
-      <legend className="mb-1.5 text-[12px] font-extrabold tracking-[0.1em] text-ox">
+      <legend className="mb-1 text-[11px] font-extrabold tracking-[0.1em] text-ox sm:mb-1.5 sm:text-[12px]">
         {group.name[lang]}
       </legend>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-1 sm:gap-1.5">
         {group.options.map((option) => {
           const on = picked[groupIndex].id === option.id;
           const next = picked.map((p, i) => (i === groupIndex ? option : p));
@@ -40,7 +40,7 @@ export function OptionPicker({
             <label
               key={option.id}
               className={cn(
-                "relative min-w-0 flex-[1_1_60px] cursor-pointer rounded-[14px] border-[3px] border-ox px-1 pt-2 pb-1.5 text-center transition-colors duration-200 has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-red",
+                "relative min-w-0 flex-[1_1_40px] cursor-pointer rounded-[12px] border-2 border-ox px-0.5 pt-1.5 pb-1 text-center sm:flex-[1_1_60px] sm:rounded-[14px] sm:border-[3px] sm:px-1 sm:pt-2 sm:pb-1.5 transition-colors duration-200 has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-red",
                 on ? "bg-ox text-cream" : "bg-white text-ox hover:bg-yolk",
               )}
             >
@@ -52,12 +52,12 @@ export function OptionPicker({
                 onChange={() => onPick(next)}
                 className="sr-only"
               />
-              <span className="block text-[15px] leading-tight font-extrabold">
+              <span className="block text-[13px] leading-tight font-extrabold sm:text-[15px]">
                 {option.name[lang]}
               </span>
               <span
                 className={cn(
-                  "block text-[12px] leading-tight font-bold",
+                  "block text-[10.5px] leading-tight font-bold sm:text-[12px]",
                   on ? "text-yolk" : "text-body",
                 )}
               >

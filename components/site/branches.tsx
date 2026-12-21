@@ -7,13 +7,7 @@ import { Kicker, Reveal } from "@/components/site/primitives";
 import { Locations } from "@/components/site/locations";
 import { BranchCards } from "./branch-cards";
 
-/**
- * "Where to find us" on About and Contact: the open branches, straight from
- * Dashboard → Branches. Shown or hidden from Customization like any section.
- *
- * With every branch closed it falls back to the places written on About
- * before branches existed, so the page never loses its addresses.
- */
+
 export async function Branches({
   fallback,
 }: {

@@ -14,15 +14,7 @@ import { AddToCart } from "@/components/site/add-to-cart";
 
 type KickerTone = NonNullable<React.ComponentProps<typeof Kicker>["tone"]>;
 
-/**
- * How a section looks, from its badge's colour.
- *
- * Sections take turns: an open one on the page's cream, where the badge's
- * colour fills the headline and the sticker above it is the badge itself, then
- * a full-width band painted in that colour, like the loyalty and craft bands.
- * However many badges are on the home page, no two sections in a row look
- * alike.
- */
+
 interface Band {
   section: string;
   /** The headline's fill. Its outline and shadow are the ink's. */
@@ -175,35 +167,37 @@ function BadgeShelf({
               <article
                 key={product.id}
                 className={cn(
-                  "card card-hover card-hover-l sh-8 relative flex flex-col gap-3.5 p-[18px]",
+                  "card pcard card-hover card-hover-l",
                   band?.dark && "border-cream shc-red",
                 )}
               >
-                <ProductBadge badge={product.badge} lang={lang} />
+                <ProductBadge badge={product.badge} lang={lang} compact />
 
                 <ProductPhotos
                   images={product.images}
                   name={product.name[lang]}
-                  sizes="(max-width: 560px) 88vw, (max-width: 1180px) 32vw, 300px"
-                  className="aspect-[1.15]"
+                  sizes="(max-width: 640px) 46vw, (max-width: 1180px) 32vw, 300px"
+                  className="aspect-[1.1] max-sm:rounded-[14px] max-sm:border-[3px] sm:aspect-[1.15]"
                 />
 
-                <h3 className="display text-[clamp(24px,2.2vw,32px)] leading-none text-ox">
+                <h3 className="display line-clamp-2 text-[17px] leading-[1.05] text-ox sm:text-[clamp(24px,2.2vw,32px)] sm:leading-none">
                   {product.name[lang]}
                 </h3>
-                <p className="text-[14px] leading-[1.45] font-medium text-body">
+                <p className="line-clamp-2 text-[12px] leading-[1.4] font-medium text-body sm:line-clamp-none sm:text-[14px] sm:leading-[1.45]">
                   {product.desc[lang]}
                 </p>
 
-                <div className="mt-auto flex items-center justify-between gap-2.5 pt-1">
-                  <span className="display text-[30px] leading-none text-red">
+                {/* Price over a full-width button while two share a row;
+                    side by side once there is room. */}
+                <div className="mt-auto flex flex-col items-stretch gap-2 pt-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5 sm:pt-1">
+                  <span className="display text-[21px] leading-none text-red sm:text-[30px]">
                     <Price
                       productId={product.id}
                       amount={unitPrice(product)}
                       badge
                     />
                   </span>
-                  <AddToCart product={product} />
+                  <AddToCart product={product} compact />
                 </div>
               </article>
             ))}

@@ -25,11 +25,14 @@ export default async function MenuPage({
   const { locale } = await params;
   setRequestLocale(locale);
   // From the home page's sections. Typed in by people too: only a slug passes.
-  const { badge } = await searchParams;
-  const onlyBadge =
-    typeof badge === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(badge)
-      ? badge
+  // The home page's category tiles do the same with `cat`.
+  const { badge, cat } = await searchParams;
+  const slug = (value: unknown) =>
+    typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+      ? value
       : "";
+  const onlyBadge = slug(badge);
+  const onlyCat = slug(cat);
 
   const [{ hero }, menu] = await Promise.all([
     getPageContent("menu", locale),
@@ -54,11 +57,12 @@ export default async function MenuPage({
       )}
 
       <MenuBrowser
-        // A new badge in the address starts the browser afresh.
-        key={onlyBadge}
+        // A new badge or category in the address starts the browser afresh.
+        key={`${onlyBadge}/${onlyCat}`}
         menu={menu}
         searchPlaceholder={hero?.searchPlaceholder}
         badge={onlyBadge}
+        category={onlyCat}
       />
     </>
   );

@@ -7,37 +7,7 @@ import { cn, formatNumber } from "@/lib/utils";
 import { ArrowIcon, BackIcon } from "@/components/ui/icons";
 import { useRail } from "./use-rail";
 
-/**
- * The storefront's one carousel.
- *
- * The browser's own scrolling does the geometry and the gestures — CSS scroll
- * snapping, so a swipe on a phone feels exactly like every other swipe on that
- * phone, with no library to download or start. Slide widths, the arrows, the
- * dots and the room a tilted card needs for its hard shadow are all in the
- * CAROUSEL block of app/globals.css. (It replaced Swiper: ~33 KB of script and
- * a layout pass per rail on every page load.)
- *
- * Three things are deliberate:
- *
- *   • **A fractional slide count.** Every breakpoint shows a sliver of the next
- *     card. That partial card is the affordance — it is what tells someone
- *     there is more to the right without a caption saying so.
- *   • **It disappears when it is not needed.** Once the slides all fit, the
- *     controls go, so the four best sellers read as a plain row on a desktop
- *     and as a swipeable deck on a phone. Same markup.
- *   • **Autoplay is a nicety, never the mechanism.** It is off under
- *     `prefers-reduced-motion`, waits while the rail is off screen, pauses on
- *     hover and focus, and stops for good once the visitor steers it.
- *
- * Children map one-to-one onto slides, which keeps the sections that use it as
- * server components — they render their own cards and hand them over.
- */
 
-/**
- * Named for the geometry, not the content: `cards` tops out at four across,
- * `wide` at three, `gallery` at four-and-a-bit. The slides-per-view of each
- * breakpoint is in app/globals.css (`.sf-track[data-variant]`).
- */
 type Variant = "cards" | "wide" | "gallery";
 
 export function Carousel({

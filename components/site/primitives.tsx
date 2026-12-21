@@ -1,11 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/**
- * The eyebrow pill that opens almost every section.
- *
- * Tones are named for where they sit rather than for their colour, so a section
- * that changes background does not need its kicker rewritten.
- */
+
 const KICKER_TONES = {
   /** Solid ox on a light background. */
   ink: "bg-ox text-yolk",
@@ -55,10 +50,6 @@ export function DashRule({ className }: { className?: string }) {
   return <span aria-hidden className={cn("rule-dash flex-1", className)} />;
 }
 
-/**
- * The scalloped divider that hands the hero over to the dark marquee band.
- * Deliberately wider than its parent so the curve never clips at the edges.
- */
 export function WaveDivider() {
   return (
     <svg

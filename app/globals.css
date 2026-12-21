@@ -288,6 +288,18 @@ html[dir="rtl"] {
        just as importantly, so no strip of page background is left showing
        under the footer. Zero once the bar is gone (see the `dt` query). */
     --tabbar-h: calc(126px + env(safe-area-inset-bottom, 0px));
+
+    /* A product card's hard shadow (`.pcard`), smaller while cards run two
+       to a row. */
+    --pc-sx: 4px;
+    --pc-sy: 5px;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --pc-sx: 8px;
+      --pc-sy: 9px;
+    }
   }
 
   @media (min-width: 900px) {
@@ -985,6 +997,51 @@ html.lenis body {
 
   .card-4 {
     border-width: 4px;
+  }
+
+  /* ── Product cards ────────────────────────────────────────────────────
+     The home shelves and the menu grid. Below 640px they run two to a row,
+     so the whole sticker scales down as one: outline, corners, padding and
+     the hard shadow. A full 8px shadow on a 160px card reads as a slab, and
+     pushes the pair past the column. The offset comes from --pc-sx/--pc-sy
+     (BASE), which the shelf rail and the menu grid also read to leave room
+     for it, so a card and its shadow always fit their column as one unit.
+     Wear it with `.card`; the colour still comes from `.shc-*`. */
+  .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-width: 3px;
+    border-radius: 20px;
+    box-shadow: var(--pc-sx) var(--pc-sy) 0 var(--shc, var(--color-ox));
+  }
+
+  @media (min-width: 640px) {
+    .pcard {
+      gap: 12px;
+      padding: 16px;
+      border-width: 5px;
+      border-radius: 30px;
+    }
+  }
+
+  /* Two to a row on a phone, auto-filling from there. The end padding is the
+     shadow's room (physical right: a shadow falls right in both directions);
+     the row gap clears the next row's corner sticker. */
+  .pgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+    padding-right: var(--pc-sx);
+  }
+
+  @media (min-width: 640px) {
+    .pgrid {
+      grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+      gap: clamp(26px, 2.6vw, 34px) clamp(18px, 2.2vw, 30px);
+    }
   }
 
   @media (min-width: 900px) {
@@ -2036,6 +2093,21 @@ html.lenis body {
   --gap: 14px;
 }
 
+/* Product cards (`.pcard`): two to a view on a phone. A card and its hard
+   shadow are one unit, so the rail is padded to the column on the left and to
+   the column plus the shadow on the right: the first card starts on the
+   column's edge and the last one in view ends with its shadow on the other.
+   A shadow falls right in RTL too, where that room is at the start, and the
+   rail snaps there (use-rail.ts reads the start padding). The next card peeks
+   in from the gutter. */
+.sf-track[data-variant="cards"] {
+  --spv: 2;
+  --gap: 12px;
+  padding-left: var(--sf-out);
+  padding-right: calc(var(--sf-out) + var(--pc-sx));
+  scroll-padding-inline: var(--shell-pad);
+}
+
 @media (min-width: 480px) {
   .sf-track[data-variant="gallery"] {
     --spv: 2.25;
@@ -2043,12 +2115,14 @@ html.lenis body {
   }
 }
 
-@media (min-width: 560px) {
+@media (min-width: 640px) {
   .sf-track[data-variant="cards"] {
     --spv: 2.1;
     --gap: 20px;
   }
+}
 
+@media (min-width: 560px) {
   .sf-track[data-variant="wide"] {
     --spv: 1.75;
     --gap: 20px;

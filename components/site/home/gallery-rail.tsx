@@ -12,13 +12,6 @@ const CARD_TILT = [
   "rotate-[1.4deg]",
 ];
 
-/**
- * "Caught on camera" — a rail of polaroids, each pinned at its own angle.
- *
- * It drifts on its own until someone touches it, which is the one place on the
- * page where autoplay earns its keep: nothing here is being read, so the motion
- * is an invitation rather than an interruption.
- */
 export function GalleryRail({
   gallery,
 }: {

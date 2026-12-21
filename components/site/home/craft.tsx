@@ -5,12 +5,7 @@ import { Kicker, Reveal, Parallax } from "@/components/site/primitives";
 
 type Craft = SectionContent<"about", "craft">;
 
-/**
- * "How we smash" — the numbered cards.
- *
- * Reused verbatim by the About page with a different card colour, hence the
- * `tone` prop rather than two near-identical sections.
- */
+
 export async function CraftSteps({
   steps,
   tone = "onRed",

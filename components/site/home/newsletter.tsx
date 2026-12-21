@@ -10,12 +10,7 @@ import { lazyZodResolver } from "@/lib/hooks/lazy-resolver";
 import { cn } from "@/lib/utils";
 import { Field } from "@/components/ui/field";
 
-/**
- * Newsletter sign-up. Checked with Zod in the browser for the messages, and
- * again on the server (lib/actions/newsletter.ts), which saves the address to
- * `subscribers` and sends a welcome email. From then on the address hears about
- * new products and announcements, until it unsubscribes.
- */
+
 export function NewsletterForm({
   newsletter,
 }: {

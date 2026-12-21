@@ -152,12 +152,7 @@ const openingHours = (hours: OpeningHours) => ({
 const isProfile = (href: string) =>
   URL.canParse(href) && new URL(href).pathname.length > 1;
 
-/**
- * The `Restaurant` + `WebSite` graph for the home page of one locale.
- *
- * The two nodes are linked by `@id` rather than nested, so a crawler that
- * reaches either page understands they describe the same business.
- */
+
 export async function restaurantJsonLd(
   locale: string,
   homeContent: PageContent<"home">,

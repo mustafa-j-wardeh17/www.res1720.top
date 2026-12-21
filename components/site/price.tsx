@@ -6,10 +6,7 @@ import { salePrice } from "@/lib/pricing";
 import { cn, formatNumber } from "@/lib/utils";
 import { useSalePercent } from "./menu-provider";
 
-/**
- * A product's price, in ₪ as the menu stores it. On sale, the sale price with
- * the old one struck through beside it, and how much is off.
- */
+
 export function Price({
   productId,
   amount,

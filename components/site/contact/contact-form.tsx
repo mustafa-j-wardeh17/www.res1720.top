@@ -13,14 +13,7 @@ import { useUi } from "@/lib/store/ui";
 import { Field } from "@/components/ui/field";
 import { ContentIcon } from "@/components/ui/content-icon";
 
-/**
- * "Write it here" — the contact form.
- *
- * Validated with Zod in the browser for the messages and again on the server
- * (lib/actions/contact.ts), which emails it to the shop's inbox with the
- * visitor's address as Reply-To. If email cannot go out right now, the visitor
- * is offered the same message on WhatsApp instead, so nothing is lost.
- */
+
 export function ContactForm({
   content,
   whatsapp,

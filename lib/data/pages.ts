@@ -362,11 +362,6 @@ async function readPage(page: SitePage, locale: Locale) {
 
 /**
  * One page, in one language, without its hidden sections.
- *
- * Cached in production, because every document here is rendered per request and
- * the copy changes a few times a year. Saving in the console clears the cache at
- * once; the minute is for changes made straight in the database. `next dev`
- * reads through.
  */
 export async function getPageContent<P extends SitePage>(
   page: P,

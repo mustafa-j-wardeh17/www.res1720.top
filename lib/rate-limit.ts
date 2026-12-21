@@ -1,20 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════════
 //  RATE LIMITING — the throttle in front of every write on the site.
-//
-//  Sliding-window counters kept in memory: two fixed windows (this one and the
-//  last), with the last one weighted by how much of it still overlaps the
-//  sliding window. Exact enough to be fair, O(1) per check, and no database
-//  round trip — which matters most exactly when somebody is flooding the site.
-//
-//  The app runs as one Node process (ecosystem.config.cjs), so one process's
-//  memory sees every request. Run several instances behind a balancer and each
-//  counts on its own: divide the limits, or move the counters to Redis.
-//
-//  The slow, persistent limiter in lib/auth/throttle.ts stays in charge of
-//  sign-in and password reset: a guessing attack must not be undone by a
-//  restart. This one guards everything else.
-//
-//  No "server-only" here: proxy.ts imports it too.
 // ════════════════════════════════════════════════════════════════════════════
 
 export interface Policy {
@@ -63,8 +48,8 @@ export type PolicyName = keyof typeof POLICIES;
 
 interface Counter {
   windowStart: number;
-  current: number;
-  previous: number;
+  current: number; // number of reqs in current widnow
+  previous: number; // number of reqs in previous widnow
 }
 
 /** Shared by every bundle in the process (proxy and app routes). */
@@ -75,6 +60,7 @@ const store = ((globalThis as { rateLimitStore?: Map<string, Counter> })
 const MAX_KEYS = 200_000;
 let lastSweep = Date.now();
 
+// تُشغّل التنظيف فقط إذا مرّت دقيقة على آخر تنظيف، أو إذا امتلأت الخريطة ووصلت إلى 200,000 مفتاح.
 function sweep(now: number) {
   if (now - lastSweep < MINUTE && store.size < MAX_KEYS) return;
   lastSweep = now;
@@ -83,7 +69,7 @@ function sweep(now: number) {
       store.delete(key);
     }
   }
-  // Still too many: drop the oldest. Map keeps insertion order.
+  // Still too many: drop 10% from the oldest. Map keeps insertion order.
   if (store.size >= MAX_KEYS) {
     let extra = store.size - MAX_KEYS * 0.9;
     for (const key of store.keys()) {
@@ -93,11 +79,13 @@ function sweep(now: number) {
   }
 }
 
+// extract the policy type
 function windowOf(key: string): number {
   const name = key.slice(0, key.indexOf("|")) as PolicyName;
   return POLICIES[name]?.windowMs ?? HOUR;
 }
 
+// result type that return allowed true/false, max limit, remaining , waiting seconds to retry
 export interface Verdict {
   ok: boolean;
   limit: number;
@@ -119,6 +107,7 @@ export function hit(name: PolicyName, key: string, cost = 1): Verdict {
   let counter = store.get(id);
   const windowStart = now - (now % windowMs);
 
+  // if the key is new not in counter create a new zero counter and store it
   if (!counter) {
     counter = { windowStart, current: 0, previous: 0 };
     store.set(id, counter);
@@ -132,6 +121,7 @@ export function hit(name: PolicyName, key: string, cost = 1): Verdict {
   const overlap = 1 - (now - windowStart) / windowMs;
   const used = counter.previous * overlap + counter.current;
 
+  // if the new request will make the limit reach to more than max then it will throttled
   if (used + cost > limit) {
     // When enough of the last window will have slid out to fit this request.
     const needed = used + cost - limit;
@@ -156,7 +146,7 @@ export function hit(name: PolicyName, key: string, cost = 1): Verdict {
   };
 }
 
-/** Checks several limits at once; every one must allow it. */
+/** Checks several limits and policies at once; every one must allow it. the first policy reject will return rejected */
 export function hitAll(checks: [PolicyName, string][]): Verdict {
   let last: Verdict | null = null;
   for (const [name, key] of checks) {
@@ -167,7 +157,7 @@ export function hitAll(checks: [PolicyName, string][]): Verdict {
   return last ?? { ok: true, limit: 0, remaining: 0, retryAfter: 0 };
 }
 
-/** Standard headers for a response that was (or was not) throttled. */
+/** create a Rate limiter headers */
 export function limitHeaders(verdict: Verdict): Record<string, string> {
   return {
     "RateLimit-Limit": String(verdict.limit),
@@ -177,10 +167,7 @@ export function limitHeaders(verdict: Verdict): Record<string, string> {
 }
 
 /**
- * The visitor's address from request headers. nginx sets `X-Real-IP` to the
- * address it actually saw, which nobody can fake; `X-Forwarded-For` can carry
- * whatever the client sent first, so only its last entry — the one nginx
- * appended — is trusted.
+ * take client ip from x-real-ip(that taken from nginx), if no value it will take it from x-forwarded-for that Nginx added
  */
 export function clientIp(get: (name: string) => string | null): string {
   const real = get("x-real-ip")?.trim();

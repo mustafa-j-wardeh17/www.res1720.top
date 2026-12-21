@@ -69,6 +69,12 @@
       "sending": "JOINING…",
       "failed": "Something went wrong. Try again in a moment.",
       "throttled": "Too many tries. Wait a few minutes, then try again."
+    },
+    "cats": {
+      "kicker": "ORDER BY CATEGORY",
+      "title": "WHAT ARE YOU CRAVING?",
+      "all": "FULL MENU",
+      "count": "{count, plural, one {{n} item} other {{n} items}}"
     }
   },
   "menu": {

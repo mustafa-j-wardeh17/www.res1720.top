@@ -10,12 +10,7 @@ import { silent } from "./result";
 
 export type NewsletterResult = { ok: true } | { ok: false; error: "invalid" | "throttled" | "server" };
 
-/**
- * The home page's newsletter box. Answers the same whether the address was new
- * or already on the list, so the form cannot be used to find out who is.
- *
- * `website` is a field people never see (a honeypot): bots fill every box.
- */
+
 export async function joinNewsletter(values: unknown, website?: unknown): Promise<NewsletterResult> {
   const parsed = newsletterSchema(silent).safeParse(values);
   if (!parsed.success) return { ok: false, error: "invalid" };

@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { Marquee } from "@/components/site/marquee";
 import { Reveal } from "@/components/site/primitives";
 import { Hero } from "@/components/site/home/hero";
+import { Categories } from "@/components/site/home/categories";
 import { Loyalty } from "@/components/site/home/loyalty";
 import { BadgeShelves } from "@/components/site/home/badge-shelves";
 import { CraftSection } from "@/components/site/home/craft";
@@ -35,9 +36,6 @@ export default async function HomePage({
 
   return (
     <>
-      {/* The business itself, as data. Only the home page carries it — one
-          canonical description of the shop is what search engines want, and
-          repeating it per page invites them to pick a different one. */}
       <JsonLd data={await restaurantJsonLd(locale, home)} />
 
       {home.hero && <Hero hero={home.hero} wave={Boolean(home.marquee)} />}
@@ -52,10 +50,13 @@ export default async function HomePage({
         </section>
       )}
 
-      {home.loyalty && <Loyalty loyalty={home.loyalty} />}
+      {/* Ordering first: a way into the menu by category, then the products
+          themselves, before the brand story. */}
+      <Categories />
       {/* A section for every badge marked for the home page, written on the
           badge form in Products rather than here. */}
       <BadgeShelves />
+      {home.loyalty && <Loyalty loyalty={home.loyalty} />}
       {home.craft && <CraftSection craft={home.craft} />}
       {home.coverage && <Coverage coverage={home.coverage} />}
       {home.gallery && <GalleryRail gallery={home.gallery} />}

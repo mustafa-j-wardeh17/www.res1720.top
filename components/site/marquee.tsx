@@ -8,20 +8,7 @@ const HALF_CHARS = 170;
 /** The separator and the space around it, counted in characters. */
 const SEPARATOR_CHARS = 3;
 
-/**
- * Edge-to-edge scrolling strip of display type.
- *
- * The track is two identical halves. The `mq` keyframes slide it by exactly one
- * of them, so the moment the loop starts over looks the same as the moment it
- * ended. It travels the way the language is read past: to the left on an
- * English page, to the right on an Arabic one (see `.animate-marquee` in
- * app/globals.css).
- *
- * The phrases belong to the owner and can be any length, so nothing here counts
- * on it: short ones are repeated until a half covers the window, the CSS never
- * lets a half be narrower than the window, and the speed is set by distance
- * rather than by time, which keeps both languages at the same pace.
- */
+
 export function Marquee({
   items,
   speed = 2.9,

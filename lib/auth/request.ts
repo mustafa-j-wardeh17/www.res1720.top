@@ -47,10 +47,7 @@ export async function requestBaseUrl(): Promise<string> {
 
 /**
  * Takes one request from each named limit (lib/rate-limit.ts) for this
- * visitor, or for the key given with it. False means "too many — refuse".
- *
- *   if (!(await allowed(["contact"], ["contactDaily"]))) return { error: "throttled" };
- *   if (!(await allowed(["adminWrite", `user:${user.id}`]))) …
+ * visitor, or for the key given with it. False means "too many — refuse".…
  */
 export async function allowed(
   ...checks: ([PolicyName] | [PolicyName, string])[]

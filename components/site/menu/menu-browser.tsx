@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { BADGE_TONE } from "@/lib/badges";
 import type { Menu, Product } from "@/lib/types";
@@ -37,6 +37,7 @@ export function MenuBrowser({
   menu: { categories, products },
   searchPlaceholder,
   badge: badgeInLink = "",
+  category: categoryInLink = "",
 }: {
   menu: Menu;
   /** The owner's wording. It goes when the page heading is hidden; the search
@@ -45,6 +46,9 @@ export function MenuBrowser({
   /** A badge's slug from the address (/menu?badge=new): only what wears it.
       The home page's sections link here. */
   badge?: string;
+  /** A category's slug from the address (/menu?cat=chicken): the home page's
+      category tiles link here. An unknown one opens everything. */
+  category?: string;
 }) {
   const t = useTranslations("menu");
   const locale = useLocale();
@@ -52,7 +56,33 @@ export function MenuBrowser({
 
   const [query, setQuery] = useState("");
   /** A category's slug, or "" for everything. */
-  const [cat, setCat] = useState("");
+  const [cat, setCat] = useState(() =>
+    categories.some(({ slug }) => slug === categoryInLink) ? categoryInLink : "",
+  );
+
+  /** Picks a category and keeps the address in step, so a reload, the back
+      button from checkout, or a shared link lands on the same shelf. */
+  const pickCat = (slug: string) => {
+    setCat(slug);
+    const url = new URL(window.location.href);
+    if (slug) url.searchParams.set("cat", slug);
+    else url.searchParams.delete("cat");
+    window.history.replaceState(null, "", url);
+  };
+
+  // Arriving on a category from a link: its chip may sit past the edge of the
+  // chip row on a phone, so bring it into view (the row only, not the page).
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = chips.current;
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chip || !cat) return;
+    const r = row.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2);
+    // Only on arrival: a tap on a chip leaves the row where the thumb put it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   /** A badge's slug, or "" for everything. */
   const [onlyBadge, setOnlyBadge] = useState(badgeInLink);
   const [sort, setSort] = useState<SortKey>("feat");
@@ -126,7 +156,7 @@ export function MenuBrowser({
 
   const resetFilters = () => {
     setQuery("");
-    setCat("");
+    pickCat("");
     setSort("feat");
     if (onlyBadge) showEverything();
   };
@@ -174,7 +204,10 @@ export function MenuBrowser({
               </select>
             </div>
 
-            <div className="scrollbar-none flex gap-[9px] overflow-x-auto p-0.5">
+            <div
+              ref={chips}
+              className="scrollbar-none flex gap-[9px] overflow-x-auto p-0.5"
+            >
               {[
                 { slug: "", label: t("all"), img: "" },
                 ...categories.map(({ slug, name, img }) => ({
@@ -191,7 +224,7 @@ export function MenuBrowser({
                   <button
                     key={slug}
                     type="button"
-                    onClick={() => setCat(slug)}
+                    onClick={() => pickCat(slug)}
                     aria-pressed={on}
                     className={cn(
                       "flex flex-none items-center gap-2 rounded-full border-[3px] border-ox py-1 pe-[18px] text-[12px] font-extrabold tracking-[0.14em] whitespace-nowrap uppercase transition-transform duration-200 hover:-translate-y-0.5",
@@ -282,7 +315,7 @@ export function MenuBrowser({
               </button>
             </div>
           ) : (
-            <ul className="grid gap-[clamp(18px,2.2vw,30px)] [grid-template-columns:repeat(auto-fill,minmax(258px,1fr))]">
+            <ul className="pgrid">
               {visible.map((product) => {
                 const name = product.name[lang];
                 const qty = quantities[product.id] ?? 1;
@@ -290,20 +323,20 @@ export function MenuBrowser({
 
                 return (
                   <li key={product.id}>
-                    <article className="card card-hover relative flex flex-col gap-3 p-4 sh-8">
-                      <ProductBadge badge={product.badge} lang={lang} />
+                    <article className="card pcard card-hover">
+                      <ProductBadge badge={product.badge} lang={lang} compact />
 
                       <ProductPhotos
                         images={product.images}
                         name={name}
-                        sizes="(max-width: 640px) 90vw, 300px"
-                        className="aspect-[1.2]"
+                        sizes="(max-width: 640px) 46vw, 300px"
+                        className="aspect-[1.1] max-sm:rounded-[14px] max-sm:border-[3px] sm:aspect-[1.2]"
                       />
 
-                      <h3 className="display text-[clamp(22px,2vw,29px)] leading-[1.02] text-ox">
+                      <h3 className="display line-clamp-2 text-[17px] leading-[1.05] text-ox sm:text-[clamp(22px,2vw,29px)] sm:leading-[1.02]">
                         {name}
                       </h3>
-                      <p className="min-h-[39px] text-[13.5px] leading-[1.45] font-medium text-body">
+                      <p className="line-clamp-2 text-[12px] leading-[1.4] font-medium text-body sm:line-clamp-none sm:min-h-[39px] sm:text-[13.5px] sm:leading-[1.45]">
                         {product.desc[lang]}
                       </p>
 
@@ -318,26 +351,28 @@ export function MenuBrowser({
                         }
                       />
 
-                      <div className="mt-auto flex items-center justify-between gap-2.5 border-t-[3px] border-dashed border-ox/25 pt-0.5">
-                        <span className="display pt-2 text-[29px] leading-none text-red">
+                      {/* Price and quantity share a line; on a phone they
+                          stack, the stepper as wide as the button under it. */}
+                      <div className="mt-auto flex flex-col items-stretch gap-2 border-t-[3px] border-dashed border-ox/25 pt-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5 sm:pt-0.5">
+                        <span className="display text-[21px] leading-none text-red sm:pt-2 sm:text-[29px]">
                           <Price
                             productId={product.id}
                             amount={unitPrice(product, picked)}
                             badge
                           />
                         </span>
-                        <div className="mt-1.5 flex items-center gap-0.5 rounded-full border-[3px] border-ox bg-white p-[3px]">
+                        <div className="flex items-center justify-between gap-0.5 rounded-full border-[3px] border-ox bg-white p-0.5 sm:mt-1.5 sm:justify-start sm:p-[3px]">
                           <button
                             type="button"
                             onClick={() => step(product.id, -1)}
                             aria-label={`${t("decrease")} — ${name}`}
-                            className="size-[30px] rounded-full text-[18px] leading-none font-extrabold text-ox hover:bg-yolk"
+                            className="size-8 rounded-full text-[18px] leading-none font-extrabold text-ox hover:bg-yolk sm:size-[30px]"
                           >
                             −
                           </button>
                           <span
                             aria-live="polite"
-                            className="min-w-[22px] text-center text-[15px] font-extrabold"
+                            className="min-w-[22px] text-center text-[14px] font-extrabold sm:text-[15px]"
                           >
                             {formatNumber(qty, locale)}
                           </span>
@@ -345,7 +380,7 @@ export function MenuBrowser({
                             type="button"
                             onClick={() => step(product.id, 1)}
                             aria-label={`${t("increase")} — ${name}`}
-                            className="size-[30px] rounded-full text-[18px] leading-none font-extrabold text-ox hover:bg-yolk"
+                            className="size-8 rounded-full text-[18px] leading-none font-extrabold text-ox hover:bg-yolk sm:size-[30px]"
                           >
                             +
                           </button>
@@ -357,6 +392,7 @@ export function MenuBrowser({
                         qty={qty}
                         options={picked}
                         tone="yolk"
+                        compact
                         className="w-full"
                       />
                     </article>
